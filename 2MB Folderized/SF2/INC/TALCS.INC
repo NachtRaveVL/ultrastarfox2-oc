@@ -49,6 +49,30 @@ demo_starwolf		equ	29
 
 demo_off			equ	254
 demo_wait			equ	255
+
+planetcannon_music_tick		equ	$af
+planetcannon_camera_cut_tick	equ	$c5
+corneria_ground_tick		equ	100
+corneria_flash_tick		equ	177
+corneria_city_cut_tick		equ	249
+corneria_gameover_tick		equ	350
+
+ces0_cut1	equ	0a4h
+ces0_cut2	equ	1a8h+20
+ces0_cut3	equ	ces0_cut2+0d8h
+ces0_music_tick	equ	3a1h
+ces0_clear_tick	equ	428h
+
+title_cut2_tick	equ	0b6h
+title_cut3_tick	equ	0f9h
+title_cut4_tick	equ	title_cut3_tick+44
+title_cut5_tick	equ	147h
+title_cut6_tick	equ	1a0h
+
+cs_cut1		equ	0c0h-46-20
+suisei_cut2_tick	equ	1+45+cs_cut1
+suisei_cut3_tick	equ	suisei_cut2_tick+50
+suisei_cut4_tick	equ	suisei_cut3_tick+40
 ;--------------------------------------------------------------
 ; enemy SEtype(damage no toki)
 

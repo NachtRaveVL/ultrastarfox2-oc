@@ -168,6 +168,7 @@ initgame_l
 	km_setval	kx_ScrambleFrame,0
 	km_setval	kx_ScrambleStep,0
 	km_setval	kx_ScrambleRemainder,$ffff	; first transfer belongs to the transition
+	km_setval	kx_SceneTempo,0
 	km_setval	kx_FadeStep,$ffff
 	km_setval	kx_GameTmSub,missgftm	;1 hour time = 10 second
 	km_setval	kx_EnStratTm,enstrattm	;enemy stratage timer

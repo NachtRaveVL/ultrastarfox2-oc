@@ -1183,6 +1183,11 @@ demof_all	equ	-1
 	xalc	kx_ScrambleFrame,2	; elapsed scramble ticks
 	xalc	kx_ScrambleStep,2	; scramble ticks in this transfer
 	xalc	kx_ScrambleRemainder,2	; fraction of the next scramble tick
+	xalc	kx_SceneStep,1	; a timed scene strategy/window update is due
+	xalc	kx_SceneTime,2	; unspent scene time in 1/900 second units
+	xalc	kx_SceneTempo,2	; offset into the scene timing table
+	xalc	kx_SceneStart,2	; gameframe when this scene started
+	xalc	kx_ScenePauseFrames,1	; video frames spent loading scene audio
 	xalc	kx_FadeStep,2	;last visual fade step
 	xalc	kx_GameTmSub,2		;1 second timer
 	xalc	kx_GameTmAdd,2		;1 second timer

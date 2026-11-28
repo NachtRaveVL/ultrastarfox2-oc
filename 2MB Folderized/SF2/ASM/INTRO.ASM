@@ -1318,7 +1318,18 @@ gamepauseEND
 game_bgmtrans
 	shorta
 	longi
+	lda	framec
+	pha
 	jsr	BGMInterruptTrans
+	a16
+	lda.l	kx_SceneTempo
+	a8
+	beq	.resume
+	lda	framec
+	sec
+	sbc	1,s
+	sta.l	kx_ScenePauseFrames
+.resume	pla
 	km_pullgamesyori		;return sequence
 	rts
 

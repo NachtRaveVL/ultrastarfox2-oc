@@ -134,7 +134,7 @@ wipetitl.asm \
 yjdebug.asm hell.asm yjmap.asm pselect.asm \
 clear.asm pausemap.asm \
 yajima.inc mapexp.asm oamset.asm pselect2.asm titleobj.asm \
-bestscore.asm nameset.asm mesdata.asm
+bestscore.asm nameset.asm mesdata.asm scntempo.asm
 
 
 

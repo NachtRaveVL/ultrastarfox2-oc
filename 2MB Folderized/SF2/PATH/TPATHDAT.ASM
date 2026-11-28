@@ -1021,7 +1021,7 @@ es0_cut3	equ	3
 es0_cut4	equ	4
 es0_cutZ	equ	5
 
-es0_cut1time	equ	0a4h
+es0_cut1time	equ	ces0_cut1
 
 es0_w	equ	0
 
@@ -8106,7 +8106,7 @@ destruct_ground_camx2	equ	0e1h
 destruct_ground_camy2	equ	-1cch	;0fe34h
 destruct_ground_camz2	equ	-2dfh	;0fd21h
 
-destruct_space_cam_time0	equ	100
+destruct_space_cam_time0	equ	corneria_ground_tick
 destruct_ground_cam_time0	equ	80
 
 destruct_ground_camz_rate	equ	(destruct_ground_camz1-destruct_ground_camz2)/destruct_ground_cam_time0

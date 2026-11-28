@@ -802,8 +802,8 @@ getparam{offset}{mode}
 
 	ENDC
 
-	lda	pathparam
 	ldy	xs
+	lda	pathparam	; report the parameter's N/Z on return
 	rts
 
 	endm

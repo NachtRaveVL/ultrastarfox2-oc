@@ -802,9 +802,12 @@ techdataline
 
 	lda.l	m_z1
 	beq	.not_eol
-	lda	credits_count4
-	clc
-	adc.l	kx_VisualStep
+; Count only the elapsed ticks after the final character was printed.
+	cmp.l	kx_VisualStep
+	bcc	.pause
+	lda.l	kx_VisualStep
+.pause	clc
+	adc	credits_count4
 	sta	credits_count4
 	cmp	#techdata_eolpause
 	bcc	.not_eol

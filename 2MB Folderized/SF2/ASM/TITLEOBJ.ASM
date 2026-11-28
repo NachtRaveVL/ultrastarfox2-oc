@@ -445,10 +445,7 @@ titleobj_facemove
 ;	TitleROGO Color Animarion
 ;---------------------------------------------------------------------
 titleobj_rogoset
-	lda	tiw_overclocked
-	bne	.ready
-	inc	tiw_overclocked
-.ready	jmp	set_titlecolor
+	jmp	set_titlecolor
 
 ;---------------------------------------------------------------------
 ;	nintendo(c) init
@@ -605,6 +602,11 @@ disp_titlecolor_entry
 	ldy	#title_rogocolor&WM
 	ldx	#0
 	jsr	cgadd_anime
+
+	; Reveal the subtitle when either title path installs the logo palette.
+	lda	tiw_overclocked
+	bne	exit_set_titlecolor
+	inc	tiw_overclocked
 
 exit_set_titlecolor
 	rts
