@@ -166,6 +166,9 @@ HitFlashWindow
 
 	lda.w		exal_scrflash,y
 	rlbeq		HitFlashWindowOff
+	lda.l		kx_SceneStep
+	beq		.Parameter
+	lda.w		exal_scrflash,y
 	dec		a
 	sta.w		exal_scrflash,y
 .Parameter
@@ -346,6 +349,8 @@ CircleWindow
 ;-------------------------------------------------------------------------
 .opentrig
 	shorta
+	lda.l	kx_SceneStep
+	beq	.nothing
 	a16
 	lda	#0
 	sta.w	kx_circleTR,y
@@ -367,6 +372,8 @@ CircleWindow
 ;-------------------------------------------------------------------------
 .close
 	shorta
+	lda.l	kx_SceneStep
+	beq	.circle
 	lda.w	kx_circlecolR,y
 	jsr	.chase0
 	sta.w	kx_circlecolR,y
@@ -410,6 +417,10 @@ CircleWindow
 	call_mario	mcalc_circle	;Circle (L,R) data calc
 
 ;* Radius Add *
+	a8
+	lda.l	kx_SceneStep
+	a16
+	beq	.skip1
 	lda.w	kx_circleTR,y
 	cmp.w	kx_circleR,y
 	bcs	.NoAddRadius

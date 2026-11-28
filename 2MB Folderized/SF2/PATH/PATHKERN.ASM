@@ -89,6 +89,8 @@ pm
 ;	s_set_resource	L,x,start_hit,#pathhit_istrat
 .strat	LOCAL
 	s_start_strat
+	lda.l	kx_ScrambleStep
+	sta	pathscrambleticks
 
 	pnastyon
 
@@ -663,6 +665,8 @@ smt_modenum	=	0
 	s_mode_entry	p.tamehomon,ep_tamehomon
 	s_mode_entry	p.iftamehomon,ep_iftamehomon
 	s_mode_entry	.alwaysoff_all,ep_alwaysoff_all
+	s_mode_entry	p.visualphasegoto,ep_visualphasegoto
+	s_mode_entry	p.scramblemove,ep_scramblemove
 
 	s_mode_table_end
 
@@ -1565,9 +1569,15 @@ smt_modenum	=	0
 	getparam	1
 	sta		pathx1
 	getparam	2
+	bpl		.plainanim
+	and		#127
 	sta		pathx2
-	s_add_anim	x,pathx1,pathx2
-	jmp		_padd3
+	lda.l	kx_VisualStep
+	beq		.animdone
+	bra		.advanceanim
+.plainanim	sta		pathx2
+.advanceanim	s_add_anim	x,pathx1,pathx2
+.animdone	jmp		_padd3
 
 ;**********
 .initcolanim	PATHCMD
@@ -1581,9 +1591,15 @@ smt_modenum	=	0
 	getparam	1
 	sta		pathx1
 	getparam	2
+	bpl		.plaincolanim
+	and		#127
 	sta		pathx2
-	s_add_colanim	x,pathx1,pathx2
-	jmp		_padd3
+	lda.l	kx_VisualStep
+	beq		.coldone
+	bra		.advancecol
+.plaincolanim	sta		pathx2
+.advancecol	s_add_colanim	x,pathx1,pathx2
+.coldone	jmp		_padd3
 
 ;**********
 .debris	PATHCMD
@@ -3283,8 +3299,9 @@ smt_modenum	=	0
 	bra	.framestuff
 
 .framestuff
-	and	gameframe
-	beq	.gosubit
+	and.l	kx_VisualFrame
+	cmp.l	kx_VisualStep
+	bcc	.gosubit
 	bra	.dontgosubit
 .gosubit
 	plx
@@ -7218,14 +7235,54 @@ visangle equ	$20
 
 	getparam	1
 
-	and	gameframe
+	bpl	.phase
+	and	#127
+	and.l	kx_VisualFrame
+	cmp.l	kx_VisualStep
+	bcc	.jump
+	bra	.afg0
+.phase	and	gameframe
 	bne	.afg0
-	jmp	_pjump2
+.jump	jmp	_pjump2
 
 .afg0	jmp	_padd4
 
 ;**********
+.visualphasegoto	LOCAL
+	PATHCMD
+	getparam	1
+	and.l	kx_VisualFrame
+	bne		.nojump
+	jmp	_pjump2
+.nojump	jmp	_padd4
 
+;**********
+
+; The remainder carries over to the following command when a phase ends.
+.scramblemove	LOCAL
+	PATHCMD
+	lda	pathscrambleticks
+	beq	.hold
+
+	pnastyoff
+	a16
+	ldy	#1
+	lda.l	[path_pcptr],y
+	sta	pathz3
+	ldy	#3
+	lda.l	[path_pcptr],y
+	sta	pathy3
+	a8
+	jsl	scramble_pathmove_l
+	pnastyon	; carry is preserved
+	bcs	.done
+.hold	; Extended command dispatch has already advanced past the prefix.
+	s_dec_alvar	W,x,al_sword2
+	jmp	pm.move
+.done	stz	al_sbyte3,x
+	jmp	_padd1
+
+;**********
 .chainposalvar	LOCAL
 
 	PATHCMD
@@ -7965,9 +8022,12 @@ visangle equ	$20
 .wobble	LOCAL
 	PATHCMD
 
-	txa
+	lda.l	kx_VisualStep
+	bne	.calcwobble
+	jmp	_padd1
+.calcwobble	txa
 	clc
-	adc	gameframe
+	adc.l	kx_VisualFrame
 	a16
 	asl	a
 	and	#62
@@ -7986,7 +8046,7 @@ visangle equ	$20
 
 	tya
 	clc
-	adc	gameframe
+	adc.l	kx_VisualFrame
 	clc
 	adc	#7
 	asl	a

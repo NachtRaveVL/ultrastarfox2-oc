@@ -2002,7 +2002,7 @@ andorf_child_eyecube		equ	98
 .okwarp
 	P_IFZERO	pbyte1,.dosomewarping
 .nowarp
-	P_ANDFRAMEGOTO	1,.smokecheck
+	P_VISUALTICKGOTO	1,.smokecheck
 	P_GOTO		.lp
 
 ; --- warp mask out of view and into another dimension ---
@@ -2061,7 +2061,7 @@ andorf_child_eyecube		equ	98
 .adjustdist	LOCAL
 	
 	P_IMPORT	pword1,player1_worldy
-	P_ANDFRAMEGOTO	64,.nochg
+	P_VISUALPHASEGOTO	64,.nochg
 	P_ADD		pword1,600
 .nochg
 	P_CHASE		worldy,pword1
@@ -2074,7 +2074,7 @@ andorf_child_eyecube		equ	98
 	P_IGOTO		.closer2
 .normstuff
 	P_IFBOSSFLAG	dontcomeclose,ON,.dontdo332
-	P_ANDFRAMEGOTO	64,.closer
+	P_VISUALPHASEGOTO	64,.closer
 	P_DISTLESS	1400,.accelaway
 	P_IGOTO		.there
 .dontdo332
@@ -2089,7 +2089,7 @@ andorf_child_eyecube		equ	98
 	P_ACCEL		40,2
 .con554
 	P_DISTMORE	2000,.acceltowards
-	P_ANDFRAMEGOTO	64,.closer2
+	P_VISUALPHASEGOTO	64,.closer2
 	P_ACCEL		0,10
 .closer2
 
@@ -2266,7 +2266,7 @@ andorf_child_eyecube		equ	98
 ;	P_GOSUB		.chk1
 ;	P_GOSUB		.chk2
 
-	P_ANDFRAMEGOTO	127,.doit
+	P_VISUALTICKGOTO	127,.doit
 	P_GOTO		.lp
 .doit
 	P_SPAWN		30<<andorf_scale,-40<<andorf_scale,45<<andorf_scale,0,-deg22,0,smallflame,zigzagger,10,boss_andorf_lasereye_ap,andorf_child_lasereye1
@@ -3616,7 +3616,7 @@ can_see
 	P_GOTO		.lp
 
 .anim
-	P_ADDANIM	1,15
+	P_VISUALADDANIM	1,15
 	P_RETURN
 .gakki_sound
 	P_SOUNDEFFECT	bs_androf_magic
@@ -3784,7 +3784,7 @@ can_see
 	P_GOTO		.lp
 
 .anim
-	P_ADDANIM	1,15
+	P_VISUALADDANIM	1,15
 	P_RETURN
 
 ;--- Magic ball ---
@@ -4157,7 +4157,7 @@ br_child_rightsupport equ	4
 	P_ACCEL		55,10
 	P_IGOTO		.checked
 .checked
-	P_ANDFRAMEGOTO	63,.chk			;eguchi change 127->63
+	P_VISUALTICKGOTO	63,.chk			;eguchi change 127->63
 	P_IGOTO		.nochk
 .chk
 	P_DISTMORE	1800,.nochk		;eguchi change 1500->1800
@@ -4168,7 +4168,7 @@ br_child_rightsupport equ	4
 
 .nochk
 
-	P_ANDFRAMEGOTO	31,.fire
+	P_VISUALTICKGOTO	31,.fire
 	P_IGOTO		.nofire
 .fire
 	P_PUSH		worldy
@@ -6571,7 +6571,7 @@ pi_rightanim
 	P_GOSUB		pi_hpcheck
 	P_IFBOSSFLAG	pf_righthit,ON,pi_outstretch
 pi_animatehand
-	P_ADDANIM	1,15
+	P_VISUALADDANIM	1,15
 pi_resetcnt
 	P_RETURN
 
@@ -7087,7 +7087,7 @@ pi_dosmoke
 
 ;컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴
 pi_handanim
-	P_ADDANIM	1,15
+	P_VISUALADDANIM	1,15
 	P_RETURN
 ;컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴
 ; now to rub the head into existance
@@ -8062,7 +8062,7 @@ kd_walk
 
 	P_GOSUB		clippos
 
-	P_ANDFRAMEGOTO	31,.chkclip
+	P_VISUALTICKGOTO	31,.chkclip
 	P_IGOTO		.con342
 .chkclip
 ; --- check to see if 'trying' to walk out of the predefined area ---
@@ -8278,7 +8278,9 @@ kd_walk
 	P_SETCOLANIM	0
 
 .loopit
-	P_ANDFRAMEGOTO	1,.dontsetfire
+	P_VISUALTICKGOTO	1,.checkfire
+	P_IGOTO	.dontsetfire
+.checkfire
 
 	P_WITHINRADIUS	80,.setfire
 	P_IGOTO		.dontsetfire
@@ -8323,7 +8325,7 @@ kd_walk
 
 	P_IFBOSSFLAG	openmouth,ON,.openmouth
 	P_IFBOSSFLAG	firebreathing,OFF,.closemouth
-	P_ADDCOLANIM	1,8
+	P_VISUALADDCOLANIM	1,8
 	P_IFNOTSAME	colframe,128,.noset
 	P_SETCOLANIM	5
 .noset
@@ -8336,13 +8338,13 @@ kd_walk
 	P_INC		pword1
 .noinc
 	P_IFSAME	animframe,128+4,.con
-	P_ADDANIM	-1,8
+	P_VISUALADDANIM	-1,8
 	P_IGOTO		.con
 .closemouth
-	P_ADDCOLANIM	1,4
+	P_VISUALADDCOLANIM	1,4
 	P_SET		pword1,0
 	P_IFSAME	animframe,128,.con
-	P_ADDANIM	1,8
+	P_VISUALADDANIM	1,8
 .con
 
 ;;; if not swinging then don't swing (obvious really!)
@@ -8529,7 +8531,7 @@ bd_rottable	db	0
 	P_IFBOSSFLAG	flapping,ON,.setit
 	P_SET		pbyte2,0
 	P_IFSAME	animframe,128+12,.nochange
-	P_ADDANIM	1,16
+	P_VISUALADDANIM	1,16
 .nochange
 	P_GOTO		.again
 .setit
@@ -9443,7 +9445,7 @@ cs_faceshape
 	P_SETANIM	0
 	P_TRIGGER	.anim,ALWAYS
 	P_IGOTO		pcs_stationary
-.anim	P_ADDANIM	1,12
+.anim	P_VISUALADDANIM	1,12
 	P_RETURN
 ;--------------------------------------------------
 	START_PATH	cs_demo_senkan
@@ -9524,6 +9526,9 @@ offcheck_monkey
 	P_TRIGGER	.spin,ALWAYS
 	P_IGOTO		pcs_stationary
 .spin
+	P_VISUALTICKGOTO	0,.spin_frame
+	P_RETURN
+.spin_frame
 	P_ADD		roty,4
 	P_RETURN
 ;--------------------------------------------------
@@ -9547,7 +9552,7 @@ offcheck_monkey
 	P_TRIGGER	.anim,ALWAYS
 	P_TRIGGER	.check,ALWAYS
 	P_IGOTO		pcs_stationary
-.anim	P_ADDANIM	1,12
+.anim	P_VISUALADDANIM	1,12
 	P_RETURN
 .check	P_IMPORT	pbyte1,cseq_flag
 	P_IFZERO	pbyte1,.noflag

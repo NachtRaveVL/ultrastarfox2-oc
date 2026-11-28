@@ -927,6 +927,9 @@ PLR_TRANSANIM_l
 	php
 	a8i16
 
+	lda.l	kx_VisualStep
+	rlbeq	.exit
+
 	toheap	y,x
 
 	km_jmpnotflag	exal_transflag,exal_transflag_transanm1_flag,.RoboAnm2,y
@@ -2132,11 +2135,7 @@ ARWING_altcheck_HIGH
 
 	jsr		calc_pulluprotx_srou
 
-	lda		gameframe
-	and		#1
-	beq		.exit
-
-	s_Fchase_alvar	B,y,exal_rotxoffset,work1,1
+	jsl	chase_rotxoffset_l
 	bra		.exit
 
 .exit_high	a8
@@ -2419,10 +2418,7 @@ ARWING_altcheck_LOWEX
 
 .chaserxofs	LOCAL
 
-	lda		gameframe
-	and		#1
-	beq		.exit
-	s_Fchase_alvar	B,y,exal_rotxoffset,work1,1
+	jsl	chase_rotxoffset_l
 	bra		.exit
 
 
@@ -3167,7 +3163,8 @@ awspeed_room_max	equ	work4+1
 
 ;-------------------------------------------------------------------
 ;LEFT or RIGHT wo oshiteiruto sokudo wo otosu you ni shiteiru....
-	s_jmp_ANDframe	#1,.exit
+	lda.l	kx_VisualStepOdd
+	beq	.exit
 	s_Fchase_alvar	B,x,al_vel,awspeedlr,1
 	s_set_var	B,awboostspeed,#0
 	bra		.exit
@@ -3754,7 +3751,9 @@ playerexplode_istrat
 	pl_jmp_timerLESS	x,#awflashtime0,.explode0
 	pl_jmp_timerLESS	x,#awflashtime1,.skip
 
-.flash	s_jmp_NOTANDframe	#1,.skip
+.flash	lda.l	kx_VisualFrame
+	and	#1
+	bne	.skip
 	s_set_alsflag		x,hitflash
 	bra			.skip
 

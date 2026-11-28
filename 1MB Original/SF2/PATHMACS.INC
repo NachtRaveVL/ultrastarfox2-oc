@@ -802,8 +802,8 @@ getparam{offset}{mode}
 
 	ENDC
 
-	lda	pathparam
 	ldy	xs
+	lda	pathparam	; report the parameter's N/Z on return
 	rts
 
 	endm
@@ -1688,6 +1688,15 @@ MYNARG	=	NARG
 
 	pathmac_end
 		ENDM
+;--------------------------------------------------------------------
+P_VISUALADDANIM	MACRO	[rate,limit]
+	pathmac_start
+MYNARG	=	NARG
+	PNARG	2
+	pathcode	addanim
+	db	{rate},{limit}+128
+	pathmac_end
+	ENDM
 ;--------------------------------------------------------------------
 P_ADDANIM		MACRO	[rate,limit]
 	pathmac_start
@@ -3003,6 +3012,15 @@ MYNARG	=	NARG
 	pathmac_end
 		ENDM
 
+;--------------------------------------------------------------------
+P_VISUALADDCOLANIM	MACRO	[val,endval]
+	pathmac_start
+MYNARG	=	NARG
+	PNARG	2
+	pathcode	addcolanim
+	db	{val},{endval}+128
+	pathmac_end
+	ENDM
 ;--------------------------------------------------------------------
 P_ADDCOLANIM		MACRO	[val,endval]
 	pathmac_start
@@ -4406,6 +4424,49 @@ MYNARG	=	NARG
 	PNARG	2
 	pathcode	andframegoto
 	db	{var}
+	PADDR	{addr}
+	pathmac_end
+	ENDM
+;--------------------------------------------------------------------
+P_VISUALPHASEGOTO	MACRO	[var,addr]
+	pathmac_start
+MYNARG	=	NARG
+	PNARG	2
+	db	p_extracommands
+	db	ep_alwaysoff_all+1	; appended after alwaysoff_all
+	db	{var}
+	PADDR	{addr}
+	pathmac_end
+	ENDM
+;--------------------------------------------------------------------
+; Move a child by signed offsets per scramble tick. A zero duration holds the command.
+P_SCRAMBLEMOVE	MACRO	[ticks,mode,delta,delta2]
+	pathmac_start
+MYNARG	=	NARG
+	PNARG	4
+	db	p_extracommands
+	db	ep_alwaysoff_all+2	; after visualphasegoto in the extended table
+	db	{ticks},{mode},{delta},{delta2}
+	pathmac_end
+	ENDM
+;--------------------------------------------------------------------
+; Wait on the same clock as P_SCRAMBLEMOVE. A zero duration uses the spawn AP.
+P_SCRAMBLEWAIT	MACRO	[ticks]
+	pathmac_start
+MYNARG	=	NARG
+	PNARG	1
+	db	p_extracommands
+	db	ep_alwaysoff_all+2
+	db	{ticks},scramblemove_hold
+	pathmac_end
+	ENDM
+;--------------------------------------------------------------------
+P_VISUALTICKGOTO	MACRO	[var,addr]
+	pathmac_start
+MYNARG	=	NARG
+	PNARG	2
+	pathcode	andframegoto
+	db	{var}+128
 	PADDR	{addr}
 	pathmac_end
 	ENDM

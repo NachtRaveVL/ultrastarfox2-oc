@@ -58,6 +58,7 @@ this_bank	=	*&$ff0000
 	incfile ASM\bestscor.asm
 
 	incfile ASM\mesdata.asm
+	incfile ASM\scntempo.asm
 
 	printf	"backupRAM start address ",:$m_backupram_start,"(Hex)%n"
 	printf	"backupRAM total size    ",:$backup_totalsize,"(Hex)%n"

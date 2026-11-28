@@ -286,6 +286,17 @@ init_sprites_l
 ;=============== Initial CGX ,COL ============================
 	km_ldxspritemode
 	jsr	(.JmpSpriteTable,x)
+	a16
+	lda.l	Winctimer
+	sta.l	kx_SpriteVideoFrame
+	sta.l	kx_MapArrowFrame
+	sta.l	kx_PlanetAnimFrame
+	sta.l	kx_DestAnimFrame
+	lda	#0
+	sta.l	kx_SpriteVideoStep
+	sta.l	kx_SpriteStep2
+	sta.l	kx_SpriteStep4
+	sta.l	kx_SpriteStep8
 
 	plb
 	plp
@@ -474,7 +485,36 @@ do_sprites_l
 ;*		Frame Timer				*
 ;-------------------------------------------------------------
 	a16
+	; Count elapsed video frames once for all sprite animation consumers.
 	lda	Winctimer
+	pha
+	sec
+	sbc	kx_SpriteVideoFrame
+	sta	kx_SpriteVideoStep
+	lda	kx_SpriteVideoFrame
+	and	#1
+	clc
+	adc	kx_SpriteVideoStep
+	ror	a
+	sta	kx_SpriteStep2
+	lda	kx_SpriteVideoFrame
+	and	#3
+	clc
+	adc	kx_SpriteVideoStep
+	ror	a
+	lsr	a
+	sta	kx_SpriteStep4
+	lda	kx_SpriteVideoFrame
+	and	#7
+	clc
+	adc	kx_SpriteVideoStep
+	ror	a
+	lsr	a
+	lsr	a
+	sta	kx_SpriteStep8
+	pla
+	sta	kx_SpriteVideoFrame
+	lda	kx_SpriteVideoFrame
 	and	#15
 	sta	kx_16FrameTm
 	and	#7
@@ -484,22 +524,29 @@ do_sprites_l
 	and	#1
 	sta	kx_2frameTm
 
-	lda	kx_16frameTm
-	bne	.skip16frame
-	inc	kx_16GframeTm
-.skip16frame
-	lda	kx_8frameTm
-	bne	.skip8frame
-	inc	kx_8GframeTm
-.skip8frame
-	lda	kx_4frameTm
-	bne	.skip4frame
-	inc	kx_4GframeTm
-.skip4frame
-	lda	kx_2frameTm
-	bne	.skip2frame
-	inc	kx_2GframeTm
-.skip2frame
+	; Derive animation phase from elapsed video frames, even across skipped draws.
+	lda	kx_SpriteVideoFrame
+	lsr	a
+	lsr	a
+	lsr	a
+	lsr	a
+	inc	a
+	sta	kx_16GframeTm
+	lda	kx_SpriteVideoFrame
+	lsr	a
+	lsr	a
+	lsr	a
+	inc	a
+	sta	kx_8GframeTm
+	lda	kx_SpriteVideoFrame
+	lsr	a
+	lsr	a
+	inc	a
+	sta	kx_4GframeTm
+	lda	kx_SpriteVideoFrame
+	lsr	a
+	inc	a
+	sta	kx_2GframeTm
 	a8
 ;-------------------------------------------------------------
 ;*		Sprites Display Check			*
@@ -1295,47 +1342,50 @@ Sprites_selectmissionmap_l
 ;----------------------------------------------
 ;* 2 frame oki 3 pattern *
 ;* enemy jet pointer (Zaco Enemy Jet Pointer) *
-	lda	kx_2frameTm
-	bne	.notbsjet
-
+	a16
 	lda	mmx_jetptr
-	inc	a
-	inc	a
-	cmp	#3*2
-	bne	.settm
-	lda	#0
-.settm	sta	mmx_jetptr	;0,2,4,0,2,4,....
+	lsr	a
+	clc
+	adc	kx_SpriteStep2
+.jetmod	cmp	#3
+	bcc	.jetdone
+	sec
+	sbc	#3
+	bra	.jetmod
+.jetdone	asl	a
+	sta	mmx_jetptr
 
 ;* 2 frame oki 4 pattern *
-	lda	mmx_expzacojetptr
-	inc	a
-	inc	a
-	and	#$7
-	sta	mmx_expzacojetptr	;0,2,4,6,0,2,4,6,....
-.notbsjet
+	lda	kx_SpriteStep2
+	asl	a
+	clc
+	adc	mmx_expzacojetptr
+	and	#7
+	sta	mmx_expzacojetptr
 ;----------------------------------------------
 ;(4 frame oki 3 pattern)
-	lda	kx_4frameTm
-	bne	.not4f3ptm
-
 	lda	mmw_4f3pptr
-	inc	a
-	cmp	#3
-	bne	.set4f3ptm
-	lda	#0
-.set4f3ptm	sta	mmw_4f3pptr	;0,1,2,0,1,2,...
-.not4f3ptm
+	clc
+	adc	kx_SpriteStep4
+.arrowmod	cmp	#3
+	bcc	.arrowdone
+	sec
+	sbc	#3
+	bra	.arrowmod
+.arrowdone	sta	mmw_4f3pptr
 ;----------------------------------------------
-;* clock animation pointer *	;(8 frame oki 4 pattern) 
+;* clock animation pointer * (8 frame oki 4 pattern)
+	a8
 	km_bitcheckmismapfzflag	timefreeze
 	bne	.nochange_submeter
-	lda	kx_8frameTm
-	bne	.nochange_submeter
-	lda	mmx_clocksubptr
-	inc	a
-	inc	a
+	a16
+	lda	kx_SpriteStep8
+	asl	a
+	clc
+	adc	mmx_clocksubptr
 	and	#7
 	sta	mmx_clocksubptr
+	a8
 .nochange_submeter
 ;----------------------------------------------
 ;----------------------------------------------
@@ -1516,7 +1566,8 @@ Sprites_selectmissionmap_l
 	sta	oam_centerY	; <- position Y
 	lda	#cd_objanime_smallcursor
 	sta	oam_animeNo	; animation No
-	lda	mmx_curanmtm
+	lda.l	Winctimer
+	and	#$f
 	sta	oam_tcount	; animation Timer
 	a16
 	jsr	set_kawaobj
@@ -1533,7 +1584,8 @@ Sprites_selectmissionmap_l
 	sta	oam_centerY	; <- position Y
 	lda	#cd_objanime_bigcursor
 	sta	oam_animeNo	; animation No
-	lda	mmx_curanmtm
+	lda.l	Winctimer
+	and	#$f
 	sta	oam_tcount	; animation Timer
 	a16
 	jsr	set_kawaobj
@@ -1615,25 +1667,17 @@ Sprites_selectmissionmap_l
 ;============================================================================
 .skipcursor
 	shorta
-	lda	mmx_curanmtm
-	inc	a
+	lda.l	Winctimer
 	and	#$f
 	sta	mmx_curanmtm
 
 .notdisplay_cursor
 ;============================================================================
 ;* destination *
+	km_destanimtimer
 	km_bitcheckflag16	mmx_cursorflag,curf_destdisp
 	km_beq	.NotdestDisplay
 
-	dec	mmx_destmarktm
-	bne	.nochangepattern
-
-	lda	mmx_destmarkptr
-	eor	#1
-	sta	mmx_destmarkptr
-	km_setval	mmx_destmarktm,4
-.nochangepattern
 	km_SetSpriteSize1
 	a16
 	km_SetSpriteC4XY	mmx_arwingdestposX,mmx_arwingdestposY
@@ -1729,12 +1773,18 @@ mm_DisplayFox
 	bcs	.genki
 	
 	lda	mmw_pldangertm
-	inc	a
-	sta	mmw_pldangertm
+	clc
+	adc	kx_SpriteVideoStep
+	adc	#0	;65536 is one frame modulo 17
+.dangerphase	cmp	#17
+	bcc	.dangerstore
+	sec
+	sbc	#17
+	bra	.dangerphase
+.dangerstore	sta	mmw_pldangertm
+	beq	.danger
 	cmp	#16
 	bcc	.genki
-	beq	.danger
-	stz	mmw_pldangertm
 .danger
 	km_ldasprchr	$64,colpal3,pri2,noflip,mm_obj_offset
 	sta	kz_tpa
@@ -1854,7 +1904,9 @@ disp_senryouplanet
 	sta	oam_animeNo	; animation No
 	lda.w	mmx_timer2,x
 	sta	oam_tcount	; animation Timer
-	inc.w	mmx_timer2,x
+	clc
+	adc	kx_SpriteVideoStep
+	sta.w	mmx_timer2,x
 
 	jsr	set_kawaobj
 
@@ -2528,7 +2580,10 @@ DispEnemy
 	longi
 
 	stz	map_corneriacrash_offset	;(for yajima)
-	inc	map_corneriacrash_anime		;(for yajima)
+	lda	map_corneriacrash_anime
+	clc
+	adc	kx_SpriteVideoStep
+	sta	map_corneriacrash_anime		;(for yajima)
 
 	ldx	kx_enlistptr	;no enemy
 	km_beq	.noenemy
@@ -3743,8 +3798,11 @@ SetSprCorneriaHP
 .TimeCheck
 	lda	msx_CorneriaDispTm
 	km_beq	.end
-	dec	a
-	sta	msx_CorneriaDispTm
+	sec
+	sbc	kx_SpriteVideoStep
+	bcs	.disptime
+	lda	#0
+.disptime	sta	msx_CorneriaDispTm
 ;----------------------------------------------------
 ;**** Planet no hyouji ****
 	a8
@@ -3762,8 +3820,9 @@ SetSprCorneriaHP
 	km_bitcheckmissionflag	pause
 	bne	.Colour_RED
 
-	lda	kx_2frameTm
-	bne	.skip1
+	lda	kx_SpriteStep2
+	and	#1
+	beq	.skip1
 	km_eorflag16	kspriteflag,sf_corneriaflash
 .skip1
 	km_bitcheckflag16	kspriteflag,sf_corneriaflash

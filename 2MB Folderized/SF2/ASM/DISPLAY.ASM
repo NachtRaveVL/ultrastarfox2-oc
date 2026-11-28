@@ -175,7 +175,7 @@ set_player_cursor_P2_l	; for player 2
 	lda	TPZ	; cursor flash flag
 	bne	.inn
 
-	lda	gameframe
+	lda.l	kx_VisualFrame
 	and	#1
 	bne	.dark
 
@@ -647,7 +647,9 @@ set_player_cursor_P2_l	; for player 2
 	cmp.l	m_boostanim
 	bne	.setcol1
 
-	s_jmp_ANDframe		#1,.setcol1
+	lda.l	kx_VisualFrame
+	and	#1
+	beq	.setcol1
 
 	lda	#boostcol2
 	bra	.setcol2
@@ -713,7 +715,7 @@ set_player_cursor_P2_l	; for player 2
 	lda	#2	; 15 green
 	sta.l	m_hudcolour
 
-	lda	gameframe
+	lda.l	kx_VisualFrame
 	bit	#%100
 	bne	.finish
 
@@ -1533,7 +1535,7 @@ set_enemy_cursor_P2_l	; for screen #2
 ; set turn colour
 
 	phx
-	lda	gameframe
+	lda.l	kx_VisualFrame
 	and	#3
 	asl	a
 	tax
@@ -2552,7 +2554,7 @@ aeai_z	equ	work6
 
 ;----------------------------------------------------------------------------------
 
-	lda	gameframe
+	lda.l	kx_VisualFrame
 	bit	#31
 	rlbne	.addElist
 

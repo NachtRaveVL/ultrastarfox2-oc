@@ -1021,7 +1021,7 @@ es0_cut3	equ	3
 es0_cut4	equ	4
 es0_cutZ	equ	5
 
-es0_cut1time	equ	0a4h
+es0_cut1time	equ	ces0_cut1
 
 es0_w	equ	0
 
@@ -1561,7 +1561,7 @@ es0_w	equ	0
 
 
 
-.always	p_andframegoto	15,.flash
+.always	p_visualtickgoto	15,.flash
 	p_igoto		.always3
 .flash	p_randomgoto	.always3
 
@@ -2440,7 +2440,7 @@ dc_cut1	equ	1
 	p_addrandom	worldx,1023
 	p_addrandom	worldz,1023
 
-	p_andframegoto	4,.up
+	p_visualphasegoto	4,.up
 	p_set		worldy,-150
 	p_unbecome
 
@@ -2929,7 +2929,7 @@ cds_cut1		equ	2
 
 .exp	LOCAL
 
-	p_andframegoto	1,.bom
+	p_visualtickgoto	1,.bom
 	p_return
 
 
@@ -2941,7 +2941,7 @@ cds_cut1		equ	2
 	p_Qspawn	explosion4,cds_explode,1,2
 
 	p_become
-	p_andframegoto	4,.b
+	p_visualphasegoto	4,.b
 	p_set		shape,explosion3
 .b
 	p_addrandom	worldx,511
@@ -3007,7 +3007,7 @@ cds_cut1		equ	2
 	p_Qspawn	explosion3,cds_explosions,1,3
 
 	p_do		30
-	p_andframegoto	3,.bom_l
+	p_visualtickgoto	3,.bom_l
 	p_igoto		.nobom
 .bom_l
 	p_Qspawn	explosion4,cds_explode,1,32
@@ -3020,7 +3020,7 @@ cds_cut1		equ	2
 
 
 .exp	LOCAL
-	p_andframegoto	1,.bom
+	p_visualtickgoto	1,.bom
 	p_return
 
 .bom	p_randomgoto		.SE
@@ -3031,7 +3031,7 @@ cds_cut1		equ	2
 .SE
 
 	p_Qspawn	explosion4,cds_explode,1,18
-	p_andframegoto	4,.b
+	p_visualphasegoto	4,.b
 	p_become
 	p_set		shape,explosion3
 	p_unbecome
@@ -4915,7 +4915,7 @@ gd_cut1_time	equ	70
 	p_add	count,-8
 
 	p_do	count
-	p_andframegoto	3,.dofire
+	p_visualtickgoto	3,.dofire
 	p_igoto	.next
 .dofire	p_gosub	.fire
 .next	p_next
@@ -7429,28 +7429,15 @@ childno_scramble_arwing2	equ	85
 
 	p_spawn	0,scramble_cam_y,scramble_cam_z,0,0,0,nullshape,scramblecam,1,1,childno_scramble
 
-	p_do	4ch	;-08h
-	p_add	childroty,-1
-	p_next
-
-.loop	p_andframegoto	3,.next0
-	p_igoto	.next1
-.next0	p_add	childroty,-1
-.next1	p_goto	.loop
-	p_end
-
-
-
-
-
-
+	p_scramblemove	4ch,scramblemove_yaw,-1,0
+	p_scramblemove	0,scramblemove_yaw4,-1,0
 
 	start_path	scramblecam
 
 	p_slope		off
 	p_collisions	off
 
-	p_wait		1
+	p_scramblewait	1
 
 	p_copypos2view		1,immediate
 	p_campandemoshape	1,0,immediate
@@ -7458,35 +7445,16 @@ childno_scramble_arwing2	equ	85
 	p_rtrigger	.rot,always
 
 
-	p_do	scramble_time_a
-	p_add	childy,-scramble_cam_y/scramble_time_a
-	p_add	childz,-1
-	p_next
-
-
-
-	p_do		16
-	p_add		childz,-4
-	p_andframegoto	1,.next1
-	p_add		childy,-1
-.next1	p_next
+	p_scramblemove	scramble_time_a,scramblemove_yz,-scramble_cam_y/scramble_time_a,-1
+	p_scramblemove	16,scramblemove_half_y,-1,-4
 
 	p_trigger		.rot,off
 	p_rtrigger		.rot2,always
 
-	p_set		pbyte1,0
-
-	p_do		40h
-	p_add		childz,-4
-	p_andframegoto	1,.next
-	p_add		childy,-1
-.next	p_next
-
-
-.loop	p_inc		pbyte1
-	p_ifnotsame	pbyte1,14h,.next2
+	p_scramblemove	40h,scramblemove_half_y,-1,-4
+	p_scramblewait	14h
 	p_Qspawn	nullshape,scramble_arwing_d,22,22
-.next2	p_goto		.loop
+.hold	p_goto	.hold
 
 .rot	p_campandemoshape	1,0,immediate
 	p_copypos2view	1
@@ -7516,7 +7484,7 @@ childno_scramble_arwing2	equ	85
 ;	p_spawn		-55<<base_scale,0,40<<base_scale,0,0,0,nullshape,scramble_arwing_p,10,102,childno_scramble_arwing2
 	p_Qspawn	nullshape,scramble_arwing_p_c,10,23
 
-	p_wait		52h
+	p_scramblewait	52h
 
 	p_gosub		prou_makebase_h.h
 	p_spawn		-55<<base_scale,15<<base_scale,80<<base_scale,0,0,0,base_h1,scramble_base_h,10,8,childno_scramble
@@ -7551,17 +7519,12 @@ childno_scramble_arwing2	equ	85
 
 	p_collisions	off
 
-	p_set	count,ap
-
-	p_do	count
-	p_next
+	p_scramblewait	0	; opening delay is the spawn AP
 
 	p_ifzero	pbyte1,.se
 	P_SOUNDEFTPOS	ob_mothership_hatch	;GAKKI
 .se
-	p_do	32
-	p_add	childrotx,2
-	p_next
+	p_scramblemove	32,scramblemove_pitch,2,0
 
 	P_SOUNDEFTPOS	hatch_move_end		;GAKKI
 
@@ -7577,9 +7540,7 @@ childno_scramble_arwing2	equ	85
 .close2	LOCAL
 
 	P_SOUNDEFTDISTPOS	ob_mothership_hatch	;GAKKI
-	p_do		10h
-	p_add		childrotx,-4
-	p_next
+	p_scramblemove	10h,scramblemove_pitch,-4,0
 	P_SOUNDEFTDISTPOS	hatch_move_end	;GAKKI
 	p_end
 
@@ -7640,7 +7601,7 @@ childno_scramble_arwing2	equ	85
 	P_GOSUB		set_friend_shape
 
 	p_gosub		Pscramble_arwing_p.init
-	p_wait		97	;count
+	p_scramblewait	97	;count
 	p_accel		40,1
 	p_wait		20
 
@@ -7663,7 +7624,7 @@ childno_scramble_arwing2	equ	85
 	p_playershape
 	p_gosub		.init
 
-	p_wait		102
+	p_scramblewait	102
 
 	P_SOUND		p2_demo_arwing
 
@@ -7707,14 +7668,10 @@ childno_scramble_arwing2	equ	85
 
 	p_collisions	off
 	p_demoshape
-	p_wait	scramble_time_a
-	p_do	30
-	p_add	childx,+(55<<base_scale)/30
-	p_next
-	p_wait	112-30-scramble_time_a
-	p_do	40
-	p_add	childx,-(55<<base_scale)/40
-	p_next
+	p_scramblewait	scramble_time_a
+	p_scramblemove	30,scramblemove_x,+(55<<base_scale)/30,0
+	p_scramblewait	112-30-scramble_time_a
+	p_scramblemove	40,scramblemove_x,-(55<<base_scale)/40,0
 	p_end
 
 
@@ -8149,7 +8106,7 @@ destruct_ground_camx2	equ	0e1h
 destruct_ground_camy2	equ	-1cch	;0fe34h
 destruct_ground_camz2	equ	-2dfh	;0fd21h
 
-destruct_space_cam_time0	equ	100
+destruct_space_cam_time0	equ	corneria_ground_tick
 destruct_ground_cam_time0	equ	80
 
 destruct_ground_camz_rate	equ	(destruct_ground_camz1-destruct_ground_camz2)/destruct_ground_cam_time0
@@ -8304,7 +8261,7 @@ childno_destruct	equ	1
 	p_campandemoshape	1,1	;,immediate
 
 
-	p_andframegoto		7,.exp
+	p_visualtickgoto		7,.exp
 	p_igoto			.noexp
 
 .exp	p_spawn	600,500,600,0,0,0,explosion5,destruct_s_exp,1,1,16
@@ -8355,7 +8312,9 @@ childno_destruct	equ	1
 
 
 .ground0
-	p_andframegoto	1,.noaccl
+	p_visualtickgoto	0,.checkaccl
+	p_igoto	.noaccl
+.checkaccl	p_visualtickgoto	1,.noaccl
 	p_accel		0,1
 .noaccl
 
@@ -8574,12 +8533,14 @@ childno_destruct	equ	1
 	p_set	ptr,viewblk1
 
 	p_do		count
-	p_andframegoto	1,.noface
+	p_visualtickgoto	0,.checkface
+	p_igoto	.noface
+.checkface	p_visualtickgoto	1,.noface
 	p_faceshape
 .noface	p_next
 
 	p_do		pbyte1
-	p_andframegoto	3,.fire
+	p_visualtickgoto	3,.fire
 	p_igoto		.notfire
 .fire	p_qspawn	laser_0,destruct_g_enemy_laser0,1,1
 
@@ -8616,7 +8577,7 @@ childno_destruct	equ	1
 	p_do		15
 	p_add		rotx,-2
 	p_add		roty,1
-	p_andframegoto	3,.fire
+	p_visualtickgoto	3,.fire
 	p_igoto		.notfire
 .fire	p_qspawn	laser_0,destruct_g_enemy_laser1,1,1
 
@@ -10558,7 +10519,9 @@ prou_player2dmg
 
 	p_ifzero	pbyte1,.exit
 
-	p_andframegoto	1,.exit
+	p_visualtickgoto	0,.checkdamageflash
+	p_igoto	.exit
+.checkdamageflash	p_visualtickgoto	1,.exit
 
 	p_spawn	0,0,0,0,0,0,wallflash,damagespark,1,1,99
 

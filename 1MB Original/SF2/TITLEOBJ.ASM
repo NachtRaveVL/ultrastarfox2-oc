@@ -166,6 +166,7 @@ Init_titleobj_l
 	ai16
 
 	stz	titlerogo_flag
+	stz	tiw_overclocked
 
 	lda	#0
 	sta.l	titlestarcolor_fade
@@ -590,6 +591,11 @@ disp_titlecolor_entry
 	ldy	#title_rogocolor&WM
 	ldx	#0
 	jsr	cgadd_anime
+
+	; Reveal the subtitle when either title path installs the logo palette.
+	lda	tiw_overclocked
+	bne	exit_set_titlecolor
+	inc	tiw_overclocked
 
 exit_set_titlecolor
 	rts

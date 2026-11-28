@@ -686,7 +686,7 @@ wgmode_pulldown	equ	7
 	p_faceshape
 	p_objincone	30,.fire
 	p_igoto		.end
-.fire	p_andframegoto	7,.dofire
+.fire	p_visualtickgoto	7,.dofire
 	p_igoto		.end
 .dofire	p_fire
 	p_igoto		.end
@@ -1203,7 +1203,7 @@ andbox_ckebyte2
 
 	p_collisions	off
 
-.loop	p_addcolanim	1,2
+.loop	p_visualaddcolanim	1,2
 	p_goto		.loop
 
 
@@ -1240,7 +1240,7 @@ andbox_ckebyte2
 .skip	p_sprite	0,0
 
 .loop	p_zero		pbyte1
-	p_addcolanim	1,2
+	p_visualaddcolanim	1,2
 	p_goto		.loop
 
 
@@ -1274,7 +1274,7 @@ andbox_ckebyte2
 
 	p_sprite	0,0
 
-.loop	p_addcolanim	1,2
+.loop	p_visualaddcolanim	1,2
 	p_ifplayerbrake	.cnt
 	p_remove
 
@@ -1373,7 +1373,7 @@ healposx	equ	40
 
 	p_do		healtime2
 	p_set		depthoffset,3
-	p_andframegoto	1,.d3
+	p_visualphasegoto	1,.d3
 	p_set		depthoffset,1
 .d3	p_next
 
@@ -2356,7 +2356,7 @@ sd_beam	; mode
 	p_return
 
 
-.magma	p_andframegoto	15,.ryousan
+.magma	p_visualtickgoto	15,.ryousan
 	p_Qspawn	magmaball,superdragon_magma,1,4
 	p_return
 
@@ -2678,7 +2678,7 @@ superdragon_faceplayer
 superdragon_swim
 
 	P_PUSH	CHILDROTX
-	p_andframegoto	8,.xmi
+	p_visualphasegoto	8,.xmi
 .xpl	p_add	childrotx,20
 	p_igoto	.x
 .xmi	p_add	childrotx,-20
@@ -2692,7 +2692,7 @@ superdragon_swim
 	p_return
 
 .yoko	P_PUSH	CHILDROTY
-	p_andframegoto	16,.ymi
+	p_visualphasegoto	16,.ymi
 .ypl	p_add	childroty,20
 	p_igoto	.y
 .ymi	p_add	childroty,-20
@@ -2851,7 +2851,7 @@ dragon_warp_rou
 	p_igoto		.spd
 .spd2	p_accel		40,3
 .spd	p_faceshape
-	p_andframegoto	15,.incone
+	p_visualtickgoto	15,.incone
 	p_igoto		.exit
 .incone	p_objincone	30,.fire
 	p_igoto		.exit

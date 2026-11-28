@@ -1163,7 +1163,7 @@ Eweap
 	p_do	count
 
 	p_distless	500,.noface
-	p_andframegoto	3,.face
+	p_visualtickgoto	3,.face
 	p_igoto		.noface
 .face	p_faceplayer
 .noface	P_HITSLOPE	.remove
@@ -1271,9 +1271,8 @@ HITREMOVE	p_force		.remove
 	p_goto		.loop0
 
 	P_START65816
-	lda	gameframe
-	and	#31
-	bne	.loopend
+	lda.l	kx_VisualStep32
+	beq	.loopend
 	P_END65816
 
 

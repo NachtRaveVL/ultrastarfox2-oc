@@ -1303,7 +1303,8 @@ ROBO3dvecs_srou
 	s_jmp_varNE		B,R3VmotionNo,#m_brakeF,.endm_brakeF
 
 
-	s_jmp_notandframe	#1,.endm_brakeF
+	lda.l	kx_VisualStep2
+	beq	.endm_brakeF
 	s_jmpnot_alsflag	x,ontheground,.endm_brakeF
 
 	s_copy_alvar2var	W,y,x2,exal_jetLobjptr
@@ -2100,7 +2101,9 @@ RS_setwalkrot
 ;컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴�
 RS_setthrashrot
 
-	s_jmp_andframe	#4,.stfrD
+	lda.l	kx_VisualFrame
+	and	#4
+	beq	.stfrD
 .stfrU	lda		#-50
 	bra		.stfrUD
 .stfrD	lda		#50
@@ -2990,7 +2993,8 @@ animdush_num		equ	7	;(max7)
 
 	ldy		al_sword2,x
 
-	s_jmp_ANDframe	#1,.noincdc
+	lda.l	kx_VisualStepOdd
+	beq	.noincdc
 
 	lda		exal_animdush,y
 	and		#exal_animdush_Cmask!exal_animdush_Kmask
@@ -3545,9 +3549,8 @@ animdush_num		equ	7	;(max7)
 	rlbeq			.SEswim
 
 	pl_jmpnot_KAOinpool	x,.SEswim
-	lda		gameframe
-	and		#7
-	bne		.nosound
+	lda.l	kx_VisualStep8
+	beq		.nosound
 	kplsound	x,pool_swimming
 	bra		.nosound
 
@@ -3730,7 +3733,7 @@ animdush_num		equ	7	;(max7)
 
 	s_set_var	W,y1,#-5
 
-	lda	gameframe
+	lda.l	kx_VisualFrame
 	bit	#%100
 	rlbne	.achaseshake
 
@@ -4683,12 +4686,12 @@ vydivmax	equ	15
 	pl_jmpnot_ZENBUinpool	x,.pukapuka
 
 .yurayura	a16
-	lda	gameframe
+	lda.l	kx_VisualFrame
 	lsr	a
 	bra	.puka0
 
 .pukapuka	a16
-	lda	gameframe
+	lda.l	kx_VisualFrame
 .puka0	and	#15
 	tax
 	lda.l	.poolofsydat,x
@@ -4957,12 +4960,12 @@ makebodysplash_srou
 
 ;	s_jmp_notandframe	#48,.nobubble
 
-	lda		gameframe
-	and		#48
-	bne		.nobubble
+	lda.l	kx_VisualStep2
+	ora.l	kx_VisualStepOdd
+	beq		.nobubble
 
-	lda		gameframe
-	and		#4
+	lda.l	kx_VisualFrame
+	and		#48+4
 	bne		.nobubble
 
 	s_set_var	W,x1,#0

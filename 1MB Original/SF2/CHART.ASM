@@ -336,7 +336,26 @@ timechart_l
 ;------------------------------------------------------------------------------
 
 .incexit	a16
+	lda	exal_chartptr,y
+	cmp	#chart_scramble&WM
+	bne	.normaladvance
+	a8
+	lda	exal_chartptr+2,y
+	cmp	#chart_scramble>>16
+	a16
+	bne	.normaladvance
 	lda	exal_charttimer,y
+	cmp	#scramble_end_tick
+	bcs	.normaladvance
+	clc
+	adc.l	kx_ScrambleStep
+	cmp	#scramble_end_tick
+	bcc	.scramblestore
+	lda	#scramble_end_tick	; preserve the exact-time ending trigger
+.scramblestore	sta	exal_charttimer,y
+	sta	exal_charttimer_work,y
+	bra	.exit
+.normaladvance	lda	exal_charttimer,y
 	inc	a
 	beq	.exit
 	sta	exal_charttimer,y
@@ -417,20 +436,20 @@ cpcofs	equ	10h
 
 	chartdat	trig,planetcannon_scroll,0
 
-	chartdat	trig,BGM_demo2,0afh
+	chartdat	trig,BGM_demo2,planetcannon_music_tick
 
 	chartdat	trig,planetcannon_circle_on,100h+cpcofs
 
-	chartdat	trig,demomodenext,0c5h
+	chartdat	trig,demomodenext,planetcannon_camera_cut_tick
 
 	chartdat	trig,col2buffer,8
 
 	chartdat	trig,planetcannon_flash_on,100h+cpcofs-5
 
 ;canon
-	chartdat	between,col2white,0a8h,0afh
-	chartdat	between,col2white,0a8h,0afh
-	chartdat	between,colbackX2,0b0h,0c5h
+	chartdat	between,col2white,0a8h,planetcannon_music_tick
+	chartdat	between,col2white,0a8h,planetcannon_music_tick
+	chartdat	between,colbackX2,planetcannon_music_tick+1,planetcannon_camera_cut_tick
 ;beam
 	chartdat	between,col2whiteX2,0dah,0deh
 	chartdat	between,colbackX2,0dfh,0f0h
@@ -506,15 +525,15 @@ chart_title
 
 ;;;	chartdat	between,title0_flash_on,0b6h,0bch
 
-	chartdat	trig,demomodenext,0b6h
+	chartdat	trig,demomodenext,title_cut2_tick
 
-	chartdat	trig,demomodenext,0f9h
+	chartdat	trig,demomodenext,title_cut3_tick
 
-	chartdat	trig,demomodenext,0f9h+44
+	chartdat	trig,demomodenext,title_cut4_tick
 
-	chartdat	trig,demomodenext,147h
+	chartdat	trig,demomodenext,title_cut5_tick
 
-	chartdat	trig,demomodenext,1a0h
+	chartdat	trig,demomodenext,title_cut6_tick
 
 	chartdat	trig,km_gameover,1b9h
 
@@ -790,10 +809,6 @@ chart_destruct_core
 
 chart_endseq0
 
-ces0_cut1	equ	0a4h
-ces0_cut2	equ	1a8h+20
-ces0_cut3	equ	ces0_cut2+0d8h
-
 	chartdat	after,km_clrscreenflag_bgcolpal,0
 
 	;;;chartdat	before,letsgo_whiteout,2
@@ -912,7 +927,7 @@ ces0_cut3	equ	ces0_cut2+0d8h
 ;	chartdat	trig,setbg_credit,428h
 ;	chartdat	trig,fadein,429h
 
-	chartdat	trig,km_gameclear,428h
+	chartdat	trig,km_gameclear,ces0_clear_tick
 
 	chartdat	after,km_clrscreenflag_bgcolpal,3eeh
 
@@ -926,7 +941,7 @@ ces0_cut3	equ	ces0_cut2+0d8h
 
 	chartdat	trig,SEtalking01,ces0_cut2+5+40
 
-	chartdat	trig,BGM_demo2,3a1h
+	chartdat	trig,BGM_demo2,ces0_music_tick
 
 ;------------
 
@@ -1379,8 +1394,6 @@ chart_attackback
 ;컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴�
 chart_suisei
 
-cs_cut1	equ	0c0h-46-20
-
 	chartdat	between,km_keydisable,0,140h-144+cs_cut1
 	chartdat	trig,km_keydisable_off,140h-144+cs_cut1
 
@@ -1388,27 +1401,28 @@ cs_cut1	equ	0c0h-46-20
 	chartdat	trig,damagemeter,0
 	chartdat	trig,setdust_off,0
 
-	chartdat	trig,demomodenext,1+45+cs_cut1
-	chartdat	trig,demomodenext,1+45+50+cs_cut1
-	chartdat	trig,demomodenext,1+45+50+40+cs_cut1
-	chartdat	trig,demomodeend,1+45+50+40+25+cs_cut1
+	chartdat	trig,demomodenext,suisei_cut2_tick
+	chartdat	trig,demomodenext,suisei_cut3_tick
+	chartdat	trig,demomodenext,suisei_cut4_tick
+	chartdat	trig,demomodeend,suisei_cut4_tick+25
 
 	chartdat	trig,setawshape,12ch-144+cs_cut1
 	chartdat	trig,radarON,12ch-144+cs_cut1
 	chartdat	after,chartoff,140h-144+cs_cut1
 	chartdat	trig,col2buffer,10+cs_cut1
 
-	chartdat	trig,setbg_missionextra1,1+45+50+40+cs_cut1
+	chartdat	trig,setbg_missionextra1,suisei_cut4_tick
 	chartdat	trig,col2buffer,10+cs_cut1
 
 
 	end_chartdat
 
 ;-----------------------------------------------------------------------------
+scramble_end_tick	equ	180
 chart_scramble
 
 ;	chartdat	trig,km_bossmeteron,0
-	chartdat	trig,km_gameover,180
+	chartdat	trig,km_gameover,scramble_end_tick
 	end_chartdat
 
 ;-----------------------------------------------------------------------------
@@ -1421,19 +1435,19 @@ chart_destruct
 
 
 	chartdat	trig,col2buffer,182
-	chartdat	between,col2white,185,249
+	chartdat	between,col2white,185,corneria_city_cut_tick
 
 	chartdat	trig,setdust_off,0
 	chartdat	trig,setdust_off,0
 	chartdat	trig,demomodenext,destruct_space_cam_time0
 
-	chartdat	trig,destruct_col,177
+	chartdat	trig,destruct_col,corneria_flash_tick
 
-	chartdat	trig,destruct_flash_on,177
-	chartdat	trig,destruct_flash_RGB_A,178
-	chartdat	trig,destruct_flash_RGB_B,179
-	chartdat	trig,destruct_flash_RGB_C,180
-	chartdat	trig,destruct_flash_RGB_D,181
+	chartdat	trig,destruct_flash_on,corneria_flash_tick
+	chartdat	trig,destruct_flash_RGB_A,corneria_flash_tick+1
+	chartdat	trig,destruct_flash_RGB_B,corneria_flash_tick+2
+	chartdat	trig,destruct_flash_RGB_C,corneria_flash_tick+3
+	chartdat	trig,destruct_flash_RGB_D,corneria_flash_tick+4
 
 	chartdat	trig,destruct_circle_on,185
 
@@ -1442,11 +1456,11 @@ chart_destruct
 
 	chartdat	after,destruct_circle_stop,207
 
-	chartdat	trig,demomodenext,249
-	chartdat	trig,setbg_gameover,250
-	chartdat	trig,BGMstg2,250
+	chartdat	trig,demomodenext,corneria_city_cut_tick
+	chartdat	trig,setbg_gameover,corneria_city_cut_tick+1
+	chartdat	trig,BGMstg2,corneria_city_cut_tick+1
 
-	chartdat	trig,destruct_circle_addsub11,249
+	chartdat	trig,destruct_circle_addsub11,corneria_city_cut_tick
 ;************
 	chartdat	trig,circle_off,250+1+5
 ;	chartdat	trig,col2buffer,250+1
@@ -1458,7 +1472,7 @@ chart_destruct
 ;************
 
 	chartdat	after,chartoff,398+100+200
-	chartdat	trig,km_gameover,350
+	chartdat	trig,km_gameover,corneria_gameover_tick
 
 	chartdat	trig,km_andorf_eye,140h
 
@@ -2180,9 +2194,8 @@ CHARTROU
 	ora	exal_key_cont,y
 	sta	exal_key_cont,y
 
-	lda	gameframe
-	and	#15
-	bne	.s2cEND
+	lda.l	kx_VisualStep16
+	beq	.s2cEND
 
 	lda	#pad_Y
 	ora	exal_key_trig,y
@@ -3591,9 +3604,8 @@ CHARTROU
 
 	start_chartrou
 
-	lda	gameframe
-	and	#1
-	bne	.cbs
+	lda.l	kx_VisualStep2
+	beq	.cbs
 
 	jsl	cc_bakbuffer_l
 .cbs
@@ -4794,3 +4806,115 @@ demodirector_tab_max	equ	(demodirector_tab_end-demodirector_tab)>>3
 
 
 ;컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴
+
+; Animate the child for each elapsed tick, returning carry when the phase ends.
+scramble_pathmove_l
+	a8i16
+	lda	pathz3
+	sta	pathy2
+	lda	pathz3+1
+	bne	.offsets
+	lda	pathy2
+	bne	.tick
+	lda	al_ap,x
+	bne	.apdelay
+	brl	.donewait
+.apdelay
+	sta	pathy2
+	bra	.tick
+.offsets	a16
+	lda	pathy3
+	sexa
+	sta	pathx3
+	lda	pathy3
+	xba
+	sexa
+	sta	pathy3
+	a8
+
+.tick	lda	pathz3+1
+	beq	.count
+	cmp	#scramblemove_x
+	beq	.xmove
+	cmp	#scramblemove_yaw
+	beq	.yaw
+	cmp	#scramblemove_pitch
+	beq	.pitch
+	cmp	#scramblemove_yaw4
+	bne	.yzmove
+
+	lda.l	kx_ScrambleFrame
+	sec
+	sbc	pathscrambleticks
+	inc	a
+	and	#3
+	bne	.count
+.yaw	lda	al_childroty,x
+	clc
+	adc	pathx3
+	sta	al_childroty,x
+	bra	.count
+.pitch	lda	al_childrotx,x
+	clc
+	adc	pathx3
+	sta	al_childrotx,x
+	bra	.count
+.xmove	a16
+	lda	al_childx,x
+	clc
+	adc	pathx3
+	sta	al_childx,x
+	bra	.count16
+.yzmove	a16
+	lda	al_childz,x
+	clc
+	adc	pathy3
+	sta	al_childz,x
+	a8
+	lda	pathz3+1
+	cmp	#scramblemove_half_y
+	bne	.ymove
+	lda	al_sbyte3,x
+	lsr	a
+	bcc	.count
+.ymove	a16
+	lda	al_childy,x
+	clc
+	adc	pathx3
+	sta	al_childy,x
+.count16	a8
+.count	dec	pathscrambleticks
+	inc	al_sbyte3,x
+	lda	pathy2
+	beq	.more
+	cmp	al_sbyte3,x
+	beq	.done
+.more	lda	pathscrambleticks
+	beq	.yield
+	brl	.tick
+.yield	clc
+	rtl
+.done	lda	pathz3+1
+	beq	.donewait
+	a16
+	lda	al_sword2,x
+	inc	a
+	inc	a
+	bra	.advance
+.donewait	a8
+	lda	pathz3
+	bne	.advancewait
+	lda	demoNo
+	cmp	#demo_scramble
+	beq	.advancewait
+	; The original AP loop also starts the hatch movement on its final update.
+	lda	#1
+	sta	pathscrambleticks
+.advancewait	a16
+	lda	al_sword2,x
+.advance	inc	a
+	inc	a
+	sta	al_sword2,x
+	a8
+	sec
+	rtl

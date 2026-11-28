@@ -26,6 +26,8 @@
 ;ศอออออออออออออออออออออออออออออออออออออออออออออออออออออออออออออออออออออออออผ
 
 	INCPUB	trans
+	extern	scene_tempo
+	extern	scene_tempo_for_demo_l
 
 de_jsl	macro	[addr]
 ;;;	kbug1
@@ -38,12 +40,271 @@ de_jsl	macro	[addr]
 ;-----------------------------------------------------------------------
 ;-----------------------------------------------------------------------
 
+; The stock launch demo advances about twice every seven NTSC video frames.
+; Keep that pace in both layouts, with the equivalent ratio for PAL.
+advance_scramble_clock
+	a8i16
+	a16
+	lda.l	kx_ScrambleRemainder
+	cmp	#$ffff
+	bne	.elapsed
+	lda	#0	; discard video frames counted before this scene
+	sta.l	kx_ScrambleRemainder
+	sta.l	kx_ScrambleStep
+	a8
+	rts
+
+.elapsed	phx
+	a16
+	lda	framer
+	and	#$00ff
+	asl	a
+	IFEQ	PAL
+scramble_divisor	equ	7
+	ELSEIF
+scramble_divisor	equ	35
+	asl	a
+	pha
+	asl	a
+	clc
+	adc	1,s
+	plx
+	ENDC
+	clc
+	adc.l	kx_ScrambleRemainder
+	ldx	#0
+.tick	cmp	#scramble_divisor
+	bcc	.ready
+	sbc	#scramble_divisor
+	inx
+	bra	.tick
+.ready	sta.l	kx_ScrambleRemainder
+	txa
+	sta.l	kx_ScrambleStep
+	clc
+	adc.l	kx_ScrambleFrame
+	sta.l	kx_ScrambleFrame
+	plx
+	a8
+	rts
+
+record_scene_time
+	a8i16
+	a16
+	lda	gameframe
+	sec
+	sbc.l	kx_SceneStart
+	cmp	#3
+	bcs	.elapsed
+	; Let the director and first background load start normally.
+	lda	#0
+	sta.l	kx_SceneTime
+	a8
+	sec
+	rts
+
+.elapsed	a8
+	lda	framer
+	sec
+	sbc.l	kx_ScenePauseFrames
+	bcs	.count
+	lda	#0
+.count	pha
+	lda	#0
+	sta.l	kx_ScenePauseFrames
+	pla
+	a16
+	and	#$00ff
+	phy
+	pha
+	IFEQ	PAL
+	asl	a
+	asl	a
+	asl	a
+	asl	a
+	sec
+	sbc	1,s
+	ELSEIF
+	asl	a
+	asl	a
+	asl	a
+	clc
+	adc	1,s
+	asl	a
+	ENDC
+	ply
+	ply
+	clc
+	adc.l	kx_SceneTime
+	sta.l	kx_SceneTime
+	a8
+
+; Consume one tick. The post-strategy call can consume a second tick
+; without counting the same video frames again. Carry means a tick was due.
+consume_scene_tick
+	a8i16
+	phx
+	a16
+	lda.l	kx_SceneTempo
+	tax
+	lda	gameframe
+	sec
+	sbc.l	kx_SceneStart
+.phase	cmp.l	scene_tempo,x
+	bcc	.check
+	beq	.check
+	inx
+	inx
+	inx
+	inx
+	bra	.phase
+.check	lda.l	kx_SceneTime
+	cmp.l	scene_tempo+2,x
+	bcc	.done
+	sbc.l	scene_tempo+2,x
+	sta.l	kx_SceneTime
+.done	plx
+	a8
+	rts
+
+; A is elapsed video frames, or gmframe for one tick of a timed scene.
+advance_visual_clock
+	a8i16
+	a16
+	and	#$00ff
+	pha
+	lda	#0
+	sta.l	kx_VisualStep
+	sta.l	kx_VisualStep2
+	sta.l	kx_VisualStepOdd
+	sta.l	kx_VisualStep8
+	sta.l	kx_VisualStep16
+	sta.l	kx_VisualStep32
+	pla
+	clc
+	adc.l	kx_VisualFrameRem
+.visualtick	cmp	#gmframe
+	bcc	.visualdone
+	sec
+	sbc	#gmframe
+	pha
+	lda.l	kx_VisualFrame
+	inc	a
+	sta.l	kx_VisualFrame
+	lda.l	kx_VisualStep
+	inc	a
+	sta.l	kx_VisualStep
+	lda.l	kx_VisualFrame
+	and	#1
+	beq	.step2
+	lda.l	kx_VisualStepOdd
+	inc	a
+	sta.l	kx_VisualStepOdd
+	bra	.stepdone
+.step2	lda.l	kx_VisualStep2
+	inc	a
+	sta.l	kx_VisualStep2
+.stepdone	lda.l	kx_VisualFrame
+	and	#7
+	bne	.no_step8
+	lda.l	kx_VisualStep8
+	inc	a
+	sta.l	kx_VisualStep8
+.no_step8	lda.l	kx_VisualFrame
+	and	#15
+	bne	.no_step16
+	lda.l	kx_VisualStep16
+	inc	a
+	sta.l	kx_VisualStep16
+.no_step16	lda.l	kx_VisualFrame
+	and	#31
+	bne	.no_step32
+	lda.l	kx_VisualStep32
+	inc	a
+	sta.l	kx_VisualStep32
+.no_step32	pla
+	bra	.visualtick
+.visualdone	sta.l	kx_VisualFrameRem
+	a8
+	rts
+
+; Rendering and the fade/credits routines consume the whole transfer's
+; elapsed time. Strategies consumed the two visual ticks individually.
+merge_scene_visual_steps
+	a8i16
+	a16
+	lda	#2
+	sta.l	kx_VisualStep
+	lsr	a
+	sta.l	kx_VisualStep2
+	sta.l	kx_VisualStepOdd
+	lda.l	kx_VisualFrame
+	dec	a
+	and	#7
+	bne	.done
+	lda	#1
+	sta.l	kx_VisualStep8
+	lda.l	kx_VisualFrame
+	dec	a
+	and	#15
+	bne	.done
+	lda	#1
+	sta.l	kx_VisualStep16
+	lda.l	kx_VisualFrame
+	dec	a
+	and	#31
+	bne	.done
+	lda	#1
+	sta.l	kx_VisualStep32
+.done	a8
+	rts
+
 transfer_l
 	a8i16
 
 	lda	framec
 	sta	framer
 	stz	framec
+	lda	demoNo
+	cmp	#demo_scramble
+	bne	.otherdemoclock
+	jsr	advance_scramble_clock
+	bra	.selectscene
+.otherdemoclock	lda	#1	; retain the original step for shared hatch paths
+	sta.l	kx_ScrambleStep
+.selectscene
+	phx
+	jsl	scene_tempo_for_demo_l
+	cpx	#0
+	beq	.regulartick
+	a16
+	txa
+	cmp.l	kx_SceneTempo
+	beq	.timedscene
+	sta.l	kx_SceneTempo
+	lda	gameframe
+	sta.l	kx_SceneStart
+	a8
+	lda	#0
+	sta.l	kx_ScenePauseFrames
+.timedscene	a8
+	plx
+	jsr	record_scene_time
+	lda	#0
+	rol	a
+	sta.l	kx_SceneStep
+	beq	.visualclock
+	lda	#gmframe
+	bra	.visualclock
+.regulartick	plx
+	a16
+	lda	#0
+	sta.l	kx_SceneTempo
+	a8
+	lda	#1
+	sta.l	kx_SceneStep
+	lda	framer
+.visualclock	jsr	advance_visual_clock
 .notfinished
 	lda	trans_flag
 	bne	.notfinished
@@ -90,12 +351,21 @@ transfer_l
 	jsl	bg2horzvertscroll_l
 
 	jsl	set_enemy_cursor_P1_l	; Kawagoe
+	lda.l	kx_SceneStep
+	beq	.holdcursor
 	jsl	set_player_cursor_P1_l	; Kawagoe
+.holdcursor
 
 	jsl	parallel_mismap_l	;kawaguchi
 ;;;;	jsl	draw_Wave_p1_l		;Kawaguchi
 ;;;;	jsl	do_spritesp1radar_l	;Kawaguchi
-	jsl	do_sprites_l		;kawaguchi
+	lda.l	kx_SceneStep
+	bne	.sprites
+	lda	demoNo
+	cmp	#demo_logo
+	beq	.lastsprites	; retain the current OAM buffer between title ticks
+.sprites	jsl	do_sprites_l		;kawaguchi
+.lastsprites
 
 	ramnastyoff
 	ldx	mapptr
@@ -111,8 +381,61 @@ transfer_l
 ; ฤฤฤฤฤฤฤฤฤฤ debug
 ;	jsl	finishit_l
 
-	jsl	dostrats1_l
+	lda.l	kx_SceneStep
+	bne	.runstrats
+	brl	.stratsdone
+.runstrats	jsl	dostrats1_l
 	jsl	dostrats2_l
+
+	a16
+	lda.l	kx_SceneTempo
+	a8
+	beq	.stratsdone
+	lda	bgflags
+	bne	.stratsdone	; service the background swap before the next tick
+	lda.l	kw_GameSyori
+	cmp	#kgamef_main	; service pending audio before more script cues
+	bne	.stratsdone
+	a16
+	lda.l	kw_missionsyori
+	cmp	#msy_gameclear
+	a8
+	beq	.stratsdone
+	a16
+	lda.l	kw_missionflag
+	bit	#kmif_godemofinish
+	a8
+	bne	.stratsdone
+	phx
+	jsl	scene_tempo_for_demo_l
+	a16
+	txa
+	cmp.l	kx_SceneTempo
+	plx
+	a8
+	bne	.stratsdone
+	jsr	consume_scene_tick
+	bcc	.stratsdone
+	; Bound catch-up to two ticks per transfer, carrying any excess time.
+	lda.l	credits_on
+	pha
+	lda	#gmframe
+	jsr	advance_visual_clock
+	jsl	setwindowtabs_l
+	jsl	find_window_pri_l
+	jsl	set_player_cursor_P1_l
+	lda	demoNo
+	cmp	#demo_logo
+	bne	.secondsim
+	jsl	do_sprites_l	; advance the title palette and sprites before each scene tick
+.secondsim	jsl	dostrats1_l
+	jsl	dostrats2_l
+	pla
+	bne	.mergesteps
+	lda.l	credits_on
+	bne	.stratsdone	; the credit text only started on the second tick
+.mergesteps	jsr	merge_scene_visual_steps
+.stratsdone
 
 	lda	trans_flag
 ;	printh	<Strat finish>,dylan

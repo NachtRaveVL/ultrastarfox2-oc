@@ -206,7 +206,7 @@ bank10.sob: \
 BANK\bank10.asm
 
 bank11.sob: \
-BANK\bank11.asm
+BANK\bank11.asm ASM\scntempo.asm
 
 shbanks.sob: \
 BANK\shbanks.asm
