@@ -87,8 +87,7 @@ gameobj_l
 
 
 
-	jsr	Bigtarget_SETcheck
-	jsr	gameobj_mainprog
+	jsr	timed_gameobj
 	jsr	set_bombcorneria
 
 ;-------------------------------------------------------
@@ -114,6 +113,85 @@ irq_gameobj_l
 ;===========	gameobj programs ========================================
 ;=====================================================================
 ;=====================================================================
+; Advance mission messages at their authored HUD cadence. Each catch-up
+; pass replaces its own OAM entries before the final state is drawn.
+timed_gameobj
+	lda.l	kx_SpriteVideoStep
+	beq	.drawheld
+	phy
+	pha
+.tick	lda	3,s
+	tay
+	sty	sprite_register
+	jsr	Bigtarget_SETcheck
+	jsr	gameobj_mainprog
+	pla
+	dec	a
+	beq	.done
+	pha
+	lda	3,s
+	tax
+.clear	cpx	sprite_register
+	bcs	.tick
+	lda	#0e0e0h
+	sta.l	sprites,x
+	inx
+	inx
+	inx
+	inx
+	bra	.clear
+.done	pla
+	rts
+
+.drawheld
+	; Draw the current message without advancing its control program.
+	Mset	dcregister,gameobjstruct
+	ldx	dcregister
+	lda	_dcinput,x
+	bpl	.exit
+	and	#$7fff
+	cmp	#idx_demo_gameclearobj
+	beq	.clearheld
+	cmp	#idx_demo_targetcount
+	beq	.targetheld
+	cmp	#idx_demo_stagestart
+	beq	.readyheld
+	cmp	#idx_demo_enemygone
+	bne	.exit
+	lda	_dcprocess,x
+	cmp	#3
+	bcc	.exit
+	jmp	Main_OBJ
+.readyheld	lda	_dcprocess,x
+	cmp	#3
+	bne	.exit
+	jmp	Main_OBJ
+.clearheld	lda	_dcprocess,x
+	beq	.exit
+	cmp	#4
+	bcs	.exit
+	cmp	#2
+	bcs	.cleartotal
+	jmp	clearobj_dispdemo
+.cleartotal	jmp	disp_cleartotalobj
+.targetheld	lda	_dcprocess,x
+	beq	.exit
+	txy
+	jmp	main_gametarget
+.exit	rts
+
+; Reuse the current cel on a held HUD tick. Animation commands and
+; object movement must advance together, including READY's kill command.
+gameobj_oamset
+	lda.l	kx_SpriteVideoStep
+	bne	.advance
+	jsr	New_skipoam
+	ldx	register
+	lda	_obj_pointer,x
+	sta	SWrompointer
+	jmp	Newoamset_next
+.advance	jmp	Newoamset
+
 ;********************************************************************
 ;	Kenemy number check
 ;********************************************************************
@@ -196,13 +274,16 @@ gone_main	jmp	Main_OBJ
 ;********************************************************************
 
 xxoamset	ldx	register
+	lda.l	kx_SpriteVideoStep
+	beq	.draw
 	lda	_objlimit,x
 	inc	a
 	inc	a
 	cmp	#40
 	bcs	.skip
 	sta	_objlimit,x
-.skip	jmp	Newoamset
+.skip
+.draw	jmp	gameobj_oamset
 
 ;********************************************************************
 
@@ -239,15 +320,28 @@ set_bombcorneria
 .entry
 	lda.l	meterswitch
 	beq	.exit
-	lda.l	corneria_bombanime	; counter inc
-	inc	a
-	cmp	#4*3
+	; Four video frames per sprite phase. Extra scene ticks use script time.
+	lda.l	corneria_bombanime
+	beq	.start
+	pha
+	lda.l	kx_SceneTempo
+	bne	.scenetick
+	lda	framer
+	and	#$00ff
+	bra	.elapsed
+.scenetick	lda	#gmframe
+.elapsed	clc
+	adc	1,s
+	plx
+.wrap	cmp	#4*3*4
 	bcc	.set
-	lda	#1
+	sec
+	sbc	#(4*3-1)*4
+	bra	.wrap
+.start	lda	#4
 .set	sta.l	corneria_bombanime
 
-	asl	a
-	asl	a
+	and	#$fffc
 	tax				; INDEX
 
 	lda.l	bombdatatable+2,x	; ROM pointer
@@ -508,7 +602,7 @@ init_gametarget
 
 ;---------------------------------------------------------------------
 oamset_gametarget
-	jmp	Newoamset
+	jmp	gameobj_oamset
 
 ;---------------------------------------------------------------------
 main_gametarget
@@ -564,10 +658,11 @@ init_stageready
 
 	rts
 ;---------------------------------------------------------------------
-oamset_stagestart	
-
+oamset_stagestart
+	lda.l	kx_SpriteVideoStep
+	beq	.draw
 	jsr	moveXY
-	jmp	Newoamset
+.draw	jmp	gameobj_oamset
 
 ;---------------------------------------------------------------------
 main_stageready

@@ -69,7 +69,7 @@ $(STDFILES) irq.asm showview.asm hdmatabs.asm \
 mem.asm ramsrou.asm colboxes.asm coldet.asm \
 ramspr.asm mmtbl.asm soslist.asm kramcalc.asm ramsound.asm \
 yajima.inc yjradar.asm raster.asm rammes.asm \
-ramstuff.asm trans.asm main.asm game.asm \
+ramstuff.asm scndata.asm trans.asm main.asm game.asm \
 obj.asm planets.asm world.asm sysstrat.asm \
 stratrou.asm nmi.asm screen.asm intro.asm \
 bgs.asm windows.asm sndtbl.asm sound.asm draw.asm \

@@ -2016,17 +2016,13 @@ check_missionseq_l
 .hpdone
 
 	km_bitcheckmissionflag	timemax
-	bne	.notTimeChange
+	bne	.timerdone
 
-	lda	kx_GameTmAdd
-	clc
-	adc	kx_MissionTicks
-	sta	kx_GameTmAdd
 	lda	kx_GameTmSub
 	sec
 	sbc	kx_MissionTicks
 	beq	.secondelapsed
-	bcs	.notTimeChangeStore
+	bcs	.storetime
 .secondelapsed	clc
 	adc	#missgftm
 	sta	kx_GameTmSub
@@ -2035,22 +2031,26 @@ check_missionseq_l
 	cmp	#gametimemax_mission
 	beq	.maxtime
 
-	km_setval	kx_GameTmAdd,0
-
 	inc	kw_GameTimer
 
 	lda	kx_TOTALTIME
 	cmp	#gametimemax_map
-	beq	.notTimeChange
+	beq	.hudtime
 	inc	a
 	sta	kx_TOTALTIME
-.notTimeChange
-	brl	.exit
-.notTimeChangeStore	sta	kx_GameTmSub
-	brl	.exit
+	bra	.hudtime
+.storetime	sta	kx_GameTmSub
+.hudtime
+	; Show the time carried past the boundary on the same update.
+	lda	#missgftm
+	sec
+	sbc	kx_GameTmSub
+	sta	kx_GameTmAdd
+.timerdone	brl	.exit
 .maxtime
+	km_setval	kx_GameTmSub,1
 	km_setval	kx_GameTmAdd,missgftm-1
-	km_setmissionflag	timemax	
+	km_setmissionflag	timemax
 	brl	.exit
 ;---------------------------------------------------------------------------
 	longa

@@ -289,10 +289,12 @@ init_sprites_l
 	a16
 	lda.l	Winctimer
 	sta.l	kx_SpriteVideoFrame
+	sta.l	kx_SpriteTimerSample
 	sta.l	kx_MapArrowFrame
 	sta.l	kx_PlanetAnimFrame
 	sta.l	kx_DestAnimFrame
 	lda	#0
+	sta.l	kx_MissionSpriteRem
 	sta.l	kx_SpriteVideoStep
 	sta.l	kx_SpriteStep2
 	sta.l	kx_SpriteStep4
@@ -485,12 +487,42 @@ do_sprites_l
 ;*		Frame Timer				*
 ;-------------------------------------------------------------
 	a16
-	; Count elapsed video frames once for all sprite animation consumers.
+	; Window timers count draws in flight and video frames in menus.
+	; Keep the mission HUD at the stock five NTSC / four PAL frame cadence.
 	lda	Winctimer
-	pha
 	sec
-	sbc	kx_SpriteVideoFrame
-	sta	kx_SpriteVideoStep
+	sbc	kx_SpriteTimerSample
+	pha
+	lda	Winctimer
+	sta	kx_SpriteTimerSample
+	pla
+	ldx	kw_GameMode
+	cpx	#kmode_initmission
+	bne	.spritetime
+	ldx	kw_GameSyori
+	cpx	#kgamef_pause
+	beq	.spritetime
+	lda	kx_SceneTempo
+	beq	.flighttime
+	lda	#1	; scripted HUD objects share the scene's authored ticks
+	bra	.spritetime
+.flighttime	lda	framer
+	and	#$00ff
+	clc
+	adc	kx_MissionSpriteRem
+	ldx	#0
+.hudtick	cmp	#5-PAL
+	bcc	.hudremainder
+	sec
+	sbc	#5-PAL
+	inx
+	bra	.hudtick
+.hudremainder	sta	kx_MissionSpriteRem
+	txa
+.spritetime	sta	kx_SpriteVideoStep
+	clc
+	adc	kx_SpriteVideoFrame
+	pha
 	lda	kx_SpriteVideoFrame
 	and	#1
 	clc
@@ -524,7 +556,7 @@ do_sprites_l
 	and	#1
 	sta	kx_2frameTm
 
-	; Derive animation phase from elapsed video frames, even across skipped draws.
+	; Derive animation phase from the shared clock, including skipped draws.
 	lda	kx_SpriteVideoFrame
 	lsr	a
 	lsr	a
@@ -3324,8 +3356,11 @@ Sprites_mission_l
 ;* display enable wait *
 	lda	sprdispwait
 	beq	.enable
-	dec	a
-	sta	sprdispwait
+	sec
+	sbc	kx_SpriteVideoStep
+	bcs	.displaywait
+	lda	#0
+.displaywait	sta	sprdispwait
 	brl	.end
 ;---------------------------------------------------------------------
 .enable
@@ -3335,6 +3370,12 @@ Sprites_mission_l
 ;* obj radar scale Set *
 ;!! kono set wa initgame_l no routine yori maeni oku !!
 	jsr	SetRadarScale
+	; Snapshot the current decimal before the clear-time animation reads it.
+	a16
+	lda	kx_GameTmAdd
+	km_cpudivu16uf8_work	decimaltm
+	km_setvar	kx_YJGameTm,ksyou
+	a8
 	jsl	gameobj_l	;(For yajima)
 
 ;* MEMO :MISSION START no toki ni message wo daasu tame *
@@ -3365,10 +3406,7 @@ Sprites_mission_l
 
 ;* syousuu *
 	a16
-	lda	kx_GameTmAdd
-	km_cpudivu16uf8_work	decimaltm
-	km_setvar	kz_x2,ksyou
-	km_setvar	kx_YJGameTm,ksyou
+	km_setvar	kz_x2,kx_YJGameTm
 	km_setval	kz_x1,$17*8-1+4+($2*8+1)<<8
 	km_setsprchr	kz_x3,$30,colpal0,pri3,noflip
 	km_setval	kz_y1,1

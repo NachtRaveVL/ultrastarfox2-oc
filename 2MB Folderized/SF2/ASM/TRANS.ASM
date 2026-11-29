@@ -26,7 +26,6 @@
 ;ศอออออออออออออออออออออออออออออออออออออออออออออออออออออออออออออออออออออออออผ
 
 	INCPUB	trans
-	extern	scene_tempo
 	extern	scene_tempo_for_demo_l
 
 de_jsl	macro	[addr]
@@ -259,6 +258,15 @@ merge_scene_visual_steps
 .done	a8
 	rts
 
+; Keep title and mission sprites on the scene ticks while the camera runs.
+scene_sprites_timed
+	lda	demoNo
+	cmp	#demo_logo
+	beq	.yes
+	lda.l	kw_GameMode
+	cmp	#kmode_initmission
+.yes	rts
+
 transfer_l
 	a8i16
 
@@ -361,9 +369,8 @@ transfer_l
 ;;;;	jsl	do_spritesp1radar_l	;Kawaguchi
 	lda.l	kx_SceneStep
 	bne	.sprites
-	lda	demoNo
-	cmp	#demo_logo
-	beq	.lastsprites	; retain the current OAM buffer between title ticks
+	jsr	scene_sprites_timed
+	beq	.lastsprites	; retain the OAM buffer between scene ticks
 .sprites	jsl	do_sprites_l		;kawaguchi
 .lastsprites
 
@@ -398,8 +405,10 @@ transfer_l
 	bne	.stratsdone
 	a16
 	lda.l	kw_missionsyori
+	cmp	#msy_stageclear
+	beq	.nocatchup
 	cmp	#msy_gameclear
-	a8
+.nocatchup	a8
 	beq	.stratsdone
 	a16
 	lda.l	kw_missionflag
@@ -424,10 +433,9 @@ transfer_l
 	jsl	setwindowtabs_l
 	jsl	find_window_pri_l
 	jsl	set_player_cursor_P1_l
-	lda	demoNo
-	cmp	#demo_logo
+	jsr	scene_sprites_timed
 	bne	.secondsim
-	jsl	do_sprites_l	; advance the title palette and sprites before each scene tick
+	jsl	do_sprites_l	; advance the palette and sprites before the second tick
 .secondsim	jsl	dostrats1_l
 	jsl	dostrats2_l
 	pla

@@ -185,7 +185,7 @@ bank1.sob: \
 BANK\bank1.asm
 
 bank2.sob: \
-BANK\bank2.asm
+BANK\bank2.asm ASM\scndata.asm
 
 bank4.sob: \
 BANK\bank4.asm

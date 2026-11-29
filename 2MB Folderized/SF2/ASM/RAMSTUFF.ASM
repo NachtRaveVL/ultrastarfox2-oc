@@ -813,4 +813,5 @@ xrend	equ	xrstart+(*-xroutines)
 ;;	printf	xrend-xrstart," - ",xlen,"%n"
 ;----------------------------------------------------------------
 
-
+; Scene tables remain in ROM after the RAM code relocation.
+	incfile	ASM\scndata.asm

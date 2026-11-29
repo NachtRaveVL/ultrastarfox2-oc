@@ -2878,7 +2878,9 @@ Winctmend	equ	Winctimer+2
 	xalc	kx_4GframeTm,2	;4 frame ni 1 kai INC
 	xalc	kx_8GframeTm,2	;8 frame ni 1 kai INC
 	xalc	kx_16GframeTm,2	;16 frame ni 1 kai INC
-	xalc	kx_SpriteVideoFrame,2	;last sampled IRQ video timer
+	xalc	kx_SpriteTimerSample,2	;last sampled window timer
+	xalc	kx_MissionSpriteRem,2	;video frames carried toward a mission HUD tick
+	xalc	kx_SpriteVideoFrame,2	;shared sprite animation phase
 	xalc	kx_SpriteVideoStep,2	;video frames since the previous sprite pass
 	xalc	kx_SpriteStep2,2	;two-frame boundaries crossed
 	xalc	kx_SpriteStep4,2	;four-frame boundaries crossed
