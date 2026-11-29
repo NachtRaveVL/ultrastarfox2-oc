@@ -1,6 +1,7 @@
 	public	scene_tempo_for_demo_l
 	extern	room_tempo,reinforcement_tempo
 	extern	scene_tempo
+	extern	playerdown_tempo
 	extern	planetcannon_tempo
 	extern	corneriafell_tempo
 	extern	final_tunnel_tempo
@@ -42,7 +43,16 @@
 ; X is the offset of the active scene's pacing table. Zero is regular timing.
 scene_tempo_for_demo_l
 	a8i16
-	lda	demoNo
+	; Preserve the player-down chart ticks through the game-over handoff.
+	lda.l	kw_GameMode
+	cmp	#kmode_initmission
+	bne	.demo
+	lda.l	p1_status
+	bit	#p1_status_HP0
+	beq	.demo
+	ldx	#playerdown_tempo
+	rtl
+.demo	lda	demoNo
 	cmp	#demo_title
 	beq	.prologue
 	cmp	#demo_logo

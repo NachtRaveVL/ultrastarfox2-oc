@@ -294,7 +294,8 @@ init_sprites_l
 	sta.l	kx_PlanetAnimFrame
 	sta.l	kx_DestAnimFrame
 	lda	#0
-	sta.l	kx_MissionSpriteRem
+	sta.l	kx_MissionFrameRem
+	sta.l	kx_MissionStep
 	sta.l	kx_SpriteVideoStep
 	sta.l	kx_SpriteStep2
 	sta.l	kx_SpriteStep4
@@ -488,7 +489,7 @@ do_sprites_l
 ;-------------------------------------------------------------
 	a16
 	; Window timers count draws in flight and video frames in menus.
-	; Keep the mission HUD at the stock five NTSC / four PAL frame cadence.
+	; In flight the HUD shares the mission clock with player timers.
 	lda	Winctimer
 	sec
 	sbc	kx_SpriteTimerSample
@@ -502,23 +503,7 @@ do_sprites_l
 	ldx	kw_GameSyori
 	cpx	#kgamef_pause
 	beq	.spritetime
-	lda	kx_SceneTempo
-	beq	.flighttime
-	lda	#1	; scripted HUD objects share the scene's authored ticks
-	bra	.spritetime
-.flighttime	lda	framer
-	and	#$00ff
-	clc
-	adc	kx_MissionSpriteRem
-	ldx	#0
-.hudtick	cmp	#5-PAL
-	bcc	.hudremainder
-	sec
-	sbc	#5-PAL
-	inx
-	bra	.hudtick
-.hudremainder	sta	kx_MissionSpriteRem
-	txa
+	lda	kx_MissionStep
 .spritetime	sta	kx_SpriteVideoStep
 	clc
 	adc	kx_SpriteVideoFrame

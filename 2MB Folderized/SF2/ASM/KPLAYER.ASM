@@ -189,25 +189,33 @@ ONFIELD_ROBO_CTL_l
 	pl_jmpnot_ASHIinpool	x,.nomgdmg,magma
 
 .nomgtrig
+	; Damage once on contact, then at the stock mission cadence.
 	lda	exal_magmadmg,y
-	bne	.mgcnt
-	lda	#magmadmgint
-.mgcnt	dec	a
-	sta	exal_magmadmg,y
-	cmp	#magmadmgint-1
-	bne	.mgexit
+	beq	.damage
+	sec
+	sbc.l	kx_MissionStep
+	bcc	.damage
+	bne	.mgsave
+.damage	clc
+	adc	#magmadmgint
+	pha
+	jsr	.mghit
+	pla
+	bmi	.damage
+	beq	.damage
+.mgsave	sta	exal_magmadmg,y
+	bra	.mgexit
 
-.decHP	s_jmp_alsflag	x,nohitaffect,.mgexit
-
+.mghit	s_jmp_alsflag	x,nohitaffect,.mgreturn
 	lda	exal_HP,y
 	bne	.decHP0
 	sta	al_HP,x	; KILL player
-	bra	.mgexit
+	rts
 .decHP0	dec	a
 	sta	exal_HP,y
 	jsl	hit_effect_small_l
 	kplsound	x,damage_s
-	bra	.mgexit
+.mgreturn	rts
 
 .nomgdmg	lda	#0
 	sta	exal_magmadmg,y

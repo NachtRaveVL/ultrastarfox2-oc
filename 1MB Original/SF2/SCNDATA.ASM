@@ -1,4 +1,5 @@
 	public	scene_tempo
+	public	playerdown_tempo
 	public	reinforcement_tempo,room_tempo
 	public	planetcannon_tempo
 	public	corneriafell_tempo
@@ -183,3 +184,7 @@ clear_chika_tempo	equ	*-scene_tempo
 clear_kaitei_tempo	equ	*-scene_tempo
 	dw	20,58+3*PAL,72,66+2*PAL,90,69+3*PAL,112,53,128,45
 	dw	$ffff,45-9*PAL
+
+; Five NTSC video frames per tick matches the stock player-down pace.
+playerdown_tempo	equ	*-scene_tempo
+	dw	$ffff,75

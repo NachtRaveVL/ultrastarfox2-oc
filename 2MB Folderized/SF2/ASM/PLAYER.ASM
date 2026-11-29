@@ -1109,6 +1109,7 @@ ROBOT_init_srou
 	s_clr_alsflag		x,sflag5	;shadow flag
 
 	lda		#0
+	sta		exal_magmadmg,y
 	sta		al_sbyte1,x
 	sta		al_sbyte2,x
 	sta		al_sbyte3,x	; leg roty offset
@@ -1151,6 +1152,7 @@ Aw2Rb_init
 
 	toheap		y,x
 	jsr			TRANSFORM_srous.init
+	pl_set_timer	x,#8000h+waittransform
 
 	t_tranim_init		x,TRanmAW2RB_TAB
 	pl_mode_change		x,Tr_aw2rb
@@ -1209,6 +1211,7 @@ Rb2Aw_init
 
 	jsr	RBlegbodynullshape
 	jsr	TRANSFORM_srous.init
+	pl_set_timer	x,#8000h+waittransform
 	jsr	GENERAL_exalvar_init
 
 	t_tranim_init		x,TRanmRB2AW_TAB
@@ -1986,7 +1989,11 @@ decnohit_srou_l
 	and	#exal_nohitRISE_mask
 	beq	.ckrise
 
-	dec	a
+	sec
+	sbc.l	kx_MissionStep
+	bcs	.riseleft
+	lda	#0
+.riseleft
 	sta	tpx
 	lda	exal_nohitRISE,y
 	and	#exal_nohitRISE_mask^-1
@@ -3971,8 +3978,10 @@ PLAYERMAIN
 
 	jsl	cp_playervecspos_l
 
-;inc general timer
-
+; Transform animation owns this timer until it changes control mode.
+	lda	exal_transflag,y
+	and	#exal_transflag_transform_flag
+	bne	.active
 	pl_inc_timer	x
 
 ;	lda	demomode

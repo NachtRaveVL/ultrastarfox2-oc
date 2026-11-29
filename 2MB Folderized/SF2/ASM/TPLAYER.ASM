@@ -581,8 +581,6 @@ TRANS_AW2RB_CTL_l
 	jsr		trans_aw2rb_lrlr_srou
 	jsr		T_AW_RB_mainpros
 
-	pl_jmp_timerLESS	x,#waittransform,.exit
-
 ; animate into a walker #1
 
 	toheap		y,x
@@ -612,8 +610,6 @@ TRANS_RB2AW_CTL_l		; ROBOT  --> ARWING
 	jsr	T_AW_RB_mainpros
 
 	jsr	set_worldxyz2exal_srou
-
-	pl_jmp_timerLESS	x,#waittransform,.exit
 
 ; animate into a walker #1
 
@@ -926,9 +922,40 @@ PLR_TRANSANIM_l
 	php
 	a8i16
 
-	lda.l	kx_VisualStep
-	rlbeq	.exit
+	; The first call must not consume time before the transform began.
+	a16
+	lda	al_pword1,x
+	bpl	.ready
+	and	#$7fff
+	sta	al_pword1,x
+	bra	.exit
+.ready	lda.l	kx_MissionStep
+	beq	.exit
+	ldy	al_pword1,x
+	beq	.animate
+	sec
+	sbc	al_pword1,x
+	bcc	.waiting
+	stz	al_pword1,x
+	inc	a	; the tick that ends the delay is the first animation tick
+.animate	a8
+.tick	pha
+	jsr	.advance
+	pla
+	bcc	.exit
+	dec	a
+	bne	.tick
+	bra	.exit
+.waiting	longa
+	eor	#$ffff
+	inc	a
+	sta	al_pword1,x
+.exit	plp
+	ply
+	plx
+	rtl
 
+.advance	a8i16
 	toheap	y,x
 
 	km_jmpnotflag	exal_transflag,exal_transflag_transanm1_flag,.RoboAnm2,y
@@ -951,7 +978,7 @@ PLR_TRANSANIM_l
 
 	s_add_anim	x,work1,work0
 	s_cmp_anim	x,work2
-	rlbne	.exit
+	rlbne	.more
 
 .setother
 	phx
@@ -967,7 +994,7 @@ PLR_TRANSANIM_l
 	km_clrflag	exal_transflag,exal_transflag_transanm1_flag,y
 	s_set_alvar	W,x,al_shape,work0
 	s_init_anim	x,work1
-	jmp		.exit
+	jmp	.more
 
 ; animate into a walker #2
 
@@ -990,7 +1017,7 @@ PLR_TRANSANIM_l
 
 	s_add_anim	x,work0+1,work0
 	s_cmp_anim	x,work1
-	rlbne	.exit
+	rlbne	.more
 
 
 .settowalker
@@ -1038,14 +1065,10 @@ PLR_TRANSANIM_l
 	s_set_alvar	W,x,al_shape,work1
 	km_clrflag	exal_transflag,exal_transflag_transanm2_flag,y
 	s_mode_change	x,work0
-
-
-.exit
-
-	plp
-	ply
-	plx
-	rtl
+	clc
+	rts
+.more	sec
+	rts
 
 ;*******************************************************************
 ;*******************************************************************

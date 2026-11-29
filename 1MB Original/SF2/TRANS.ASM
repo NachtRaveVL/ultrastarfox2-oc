@@ -90,6 +90,9 @@ scramble_divisor	equ	35
 record_scene_time
 	a8i16
 	a16
+	lda.l	kx_SceneTempo
+	cmp	#playerdown_tempo
+	beq	.elapsed
 	lda	gameframe
 	sec
 	sbc.l	kx_SceneStart
@@ -258,6 +261,39 @@ merge_scene_visual_steps
 .done	a8
 	rts
 
+; Keep player and HUD timers on the same stock mission cadence.
+advance_mission_clock
+	a8i16
+	lda.l	kw_GameMode
+	cmp	#kmode_initmission
+	bne	.visual
+	a16
+	lda.l	kx_SceneTempo
+	beq	.flight
+	lda.l	kx_SceneStep
+	and	#$00ff
+	bra	.save
+.flight	lda	framer
+	and	#$00ff
+	clc
+	adc.l	kx_MissionFrameRem
+	phx
+	ldx	#0
+.tick	cmp	#5-PAL
+	bcc	.remainder
+	sbc	#5-PAL
+	inx
+	bra	.tick
+.remainder	sta.l	kx_MissionFrameRem
+	txa
+	plx
+	bra	.save
+.visual	a16
+	lda.l	kx_VisualStep
+.save	sta.l	kx_MissionStep
+	a8
+	rts
+
 ; Keep title and mission sprites on the scene ticks while the camera runs.
 scene_sprites_timed
 	lda	demoNo
@@ -292,6 +328,8 @@ transfer_l
 	sta.l	kx_SceneTempo
 	lda	gameframe
 	sta.l	kx_SceneStart
+	lda	#0
+	sta.l	kx_SceneTime
 	a8
 	lda	#0
 	sta.l	kx_ScenePauseFrames
@@ -313,6 +351,7 @@ transfer_l
 	sta.l	kx_SceneStep
 	lda	framer
 .visualclock	jsr	advance_visual_clock
+	jsr	advance_mission_clock
 .notfinished
 	lda	trans_flag
 	bne	.notfinished
@@ -406,6 +445,8 @@ transfer_l
 	a16
 	lda.l	kw_missionsyori
 	cmp	#msy_stageclear
+	beq	.nocatchup
+	cmp	#msy_playerdown
 	beq	.nocatchup
 	cmp	#msy_gameclear
 .nocatchup	a8
