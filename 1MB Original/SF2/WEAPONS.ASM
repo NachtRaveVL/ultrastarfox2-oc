@@ -8,6 +8,7 @@
 ;ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
 
 	INCPUB	weapons
+	public	player_laser_ready_l
 
 karauchiang	equ	40h
 
@@ -31,6 +32,38 @@ karauchiang	equ	40h
 ;work15	=	twork+30
 
 	strats_start
+
+; Y is the player heap. Return carry set for a queued shot with no delay.
+player_laser_ready_l
+	a8i16
+	lda	exal_weaponstatus,y
+	and	#exal_weaponstatus_counter
+	beq	.checkqueue
+	pha
+	lda.l	kx_SceneTempo
+	ora.l	kx_SceneTempo+1
+	beq	.wallclock
+	lda	#5-PAL	; one authored tick per strategy pass in timed scenes
+	bra	.elapsed
+.wallclock	lda	framer
+.elapsed	sta	tpx
+	pla
+	sec
+	sbc	tpx
+	bcs	.save
+	lda	#0
+.save	sta	tpx
+	lda	exal_weaponstatus,y
+	and	#laser_queue_mask
+	ora	tpx
+	sta	exal_weaponstatus,y
+	lda	tpx
+	bne	.waiting
+.checkqueue	lda	exal_weaponstatus,y
+	cmp	#laser_queue_step
+	rtl
+.waiting	clc
+	rtl
 
 ;ÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ
 ;ÉÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ»

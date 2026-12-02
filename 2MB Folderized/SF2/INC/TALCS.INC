@@ -852,8 +852,8 @@ p2_missile_LMT_alive	equ	1<<7
 ; -- weapon --
 
 	struct		exal_weaponstatus,1
-	;Low  4bit weapon timer
-	;High 4bit weapon counter
+	; Low 5 bits: video frames until the next laser shot
+	; High 3 bits: queued shots (0-4)
 
 	struct		exal_SPweaponstatus,1
 	;Low  4bit weapon timer
@@ -1269,7 +1269,7 @@ exal_LASTLR_R		equ	1<<5	;bit5(1:Tright 0:Tleft)
 exal_TUTUdir_down		equ	0
 exal_TUTUdir_up		equ	1
 
-exal_weaponstatus_counter	equ	$0f		;bit0-3
+exal_weaponstatus_counter	equ	$1f		;bit0-4
 exal_SPweaponstatus_counter	equ	%00001111	;bit0-3
 exal_SPweaponstatus_trig	equ	1<<7		;
 exal_SPweaponstatus_rebound	equ	1<<6		;0 or 1
@@ -1529,6 +1529,12 @@ scrshock_s		equ	60H	; angle 16bit
 LASERCONT		equ	2	; rensya kaisu(Num of fire)
 LASERINT		equ	1	; rensya kankaku(lnterval of fire)
 LASERINTPOWERD	equ	5	; rensya kankaku(lnterval of fire)
+laser_queue_mask		equ	$e0
+laser_queue_step		equ	$20
+laser_queue_limit	equ	4*laser_queue_step
+; The original counter expired one tick before another shot was accepted.
+laser_interval		equ	(LASERINT+1)*(5-PAL)
+laser_power_interval	equ	(LASERINTPOWERD+1)*(5-PAL)
 LASERLMT		equ	8	; limitter of total No. of laser
 SPWEAPINT		equ	5	; special weapon hassya no kankaku
 ;-------------------------------------------------------

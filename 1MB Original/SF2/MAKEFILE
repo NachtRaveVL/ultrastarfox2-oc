@@ -29,7 +29,7 @@ finished.sg: $(ALLFILES)
 
 sf.rom: $(ALLFILES)
 	@$(LINK) $(LOPTS) -osf.rom @flist
-    @$(EXTEND) sf.rom
+    @$(EXTEND) sf.rom 8 ff
  	@$(CHECK) $(COPTS) sf.rom
 
 info: $(ALLFILES)

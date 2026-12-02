@@ -130,10 +130,10 @@ kemedal_hard		equ	20
 gmframe	equ	5			;average game frame
 mapgftm	equ	60			;60 frame/sec
 timescale	equ	20			;map : mission = 1:20 (kanarazu 5 no baisuu!!)
-secframe	equ	60/gmframe		;12game frame/sec (60frame/sec)
-missgftm	equ	secframe*timescale	;mission 1 sec timer
+; Both layouts use the original five-frame mission clock divisor.
+missgftm	equ	mapgftm*timescale/5	;mission 1 sec timer
 enstrattm	equ	timescale/gmframe	;stratage moving timer (5 game frame *2 =10 game frame ni 1 kai no syori)
-decimaltm	equ	timescale*secframe/10	;0~9 made decimal sec timer
+decimaltm	equ	missgftm/10	;0~9 made decimal sec timer
 
 ;*********************************************************************
 ;*			Radar Scaleing				*

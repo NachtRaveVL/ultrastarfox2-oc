@@ -7,6 +7,7 @@
 ;藩様様様様様様様様様様様様様様様様様様様様様様様様様夕
 
 	INCPUB	xplayer
+	extern	player_laser_ready_l
 
 	SHORTA
 	LONGI
@@ -2598,37 +2599,25 @@ ARWING_WEAPON
 	beq		.noadd
 
 	lda	exal_weaponstatus,y
-	cmp	#40h
-	bpl	.noadd
-	clc
-	adc	#10h
+	cmp	#laser_queue_limit
+	bcs	.noadd
+	adc	#laser_queue_step
 	sta	exal_weaponstatus,y
 
 .noadd
 
-; fire
-
-	lda	exal_weaponstatus,y
-	bit	#00fh
-	bne	.clr
-	bit	#0f0h
-	beq	.weapon_end
+; Fire at the first update after the cooldown expires.
+	jsl	player_laser_ready_l
+	bcc	.weapon_end
 
 	jsr	arwing_fire_laser1
 	bcc	.weapon_end
 
 	lda	exal_weaponstatus,y
-	and	#0f0h
 	sec
-	sbc	#10h
-	ora	#LASERINT
+	sbc	#laser_queue_step
+	ora	#laser_interval
 	sta	exal_weaponstatus,y
-
-
-	bra		.weapon_end
-
-.clr
-	s_dec_alvar	B,y,exal_weaponstatus	;,#0f0h
 
 
 .weapon_end	plp
@@ -3010,7 +2999,7 @@ fire_powerd_srou_l	; -- fire powerd laser
 	ora	#exal_weap_powerflag_fired
 	sta	exal_weap_powerflag,y
 
-	s_set_alvar	B,y,exal_weaponstatus,#LASERINTPOWERD
+	s_set_alvar	B,y,exal_weaponstatus,#laser_power_interval
 
 	sp_jmp_playertype	x,ROBOT,.RBZ,y
 
