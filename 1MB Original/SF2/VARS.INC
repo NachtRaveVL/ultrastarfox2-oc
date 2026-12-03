@@ -14,6 +14,12 @@ german	equ	0	; german version
 french	equ	0	; french version
 fast	equ	1	; 21Mhz?
 oc_hz	equ	26000000	; external oscillator frequency in Hz
+
+; FastROM requires the cartridge ROM to be mapped into the upper CPU banks.
+fastrom	equ	1
+rom_bank_base	equ	fastrom*$800000
+; High-speed multiply with CLSR=1 is a hardware test configuration.
+gsu_fast_multiply	equ	1
 CacheOn	equ	1	; Super FX chip cache on/off
 
 tamehomon	equ	0	; tame dama 1:homing on 0:off

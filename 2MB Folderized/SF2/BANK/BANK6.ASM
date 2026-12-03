@@ -4,7 +4,7 @@
 	include	INC\shmacs.inc
 	include	INC\bgmacs.inc
 ;------------------------------------------------------------------
-	bank	6
+	bank	6,rom_bank_base
 	incfile	STRAT\tstrats.asm
 	incfile	INC\players.inc
 	incfile	ASM\player.asm
@@ -14,7 +14,7 @@
 
 	bankend	6
 
-	bank	36
+	bank	36,rom_bank_base
 	incfile	ASM\egdata.asm
 	incfile	ASM\config.asm
 	bankend	36

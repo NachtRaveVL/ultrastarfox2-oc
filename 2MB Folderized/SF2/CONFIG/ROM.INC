@@ -18,6 +18,12 @@ pal					equ	0
 ; External oscillator frequency in Hz (GSU-1/GSU-2 fast mode stays enabled)
 oc_hz				equ	33000000
 
+; FastROM requires the cartridge ROM to be mapped into the upper CPU banks.
+fastrom	equ	1
+rom_bank_base	equ	fastrom*$800000
+; High-speed multiply with CLSR=1 is a hardware test configuration.
+gsu_fast_multiply	equ	1
+
 ; Run Super FX chip @ 21Mhz
 fast				equ	1
 

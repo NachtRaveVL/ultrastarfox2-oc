@@ -35,7 +35,7 @@ fastdistancecalc equ	0	; calculate distances without mario chip (average x/z)
 ; Relocate us into ram
 
 rampathstart	equ	*
-	org	rampatharea,$8000*(rampathstart>>16)+(rampathstart&$7fff)
+	org	rampatharea,$8000*((rampathstart>>16)&$7f)+(rampathstart&$7fff)
 
 ;���������������������������������������������������������������������������
 
@@ -8578,7 +8578,7 @@ _paddalvaroffset
 ; Relocate us back into rom
 
 rampathend	equ	rampathstart+(*-rampatharea)
-	org	rampathend,$8000*(rampathend>>16)+(rampathend&$7fff)
+	org	rampathend,$8000*((rampathend>>16)&$7f)+(rampathend&$7fff)
 
 ;	printf	:$*," ",:$rampathend," ",:$$8000*(rampathend>>16)+(rampathend&$7fff),"%n"
 ;���������������������������������������������������������������������������

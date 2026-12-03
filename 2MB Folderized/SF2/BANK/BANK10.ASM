@@ -5,7 +5,7 @@
 	include	INC\marioi.inc
 	include	INC\shmacs.inc
 
-	bank	10
+	bank	10,rom_bank_base
 
 	incfile	PATH\pathkern.asm
 	incfile	ASM\friends.asm

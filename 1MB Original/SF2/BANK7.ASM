@@ -4,7 +4,7 @@
 	include	bgmacs.inc
 	include	shmacs.inc
 
-	bank	7
+	bank	7,rom_bank_base
 
 	incfile	players.inc
 	incfile	views.asm

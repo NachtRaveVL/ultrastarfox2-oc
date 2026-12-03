@@ -8,7 +8,7 @@
 	include	INC\gamelist.inc
 	include	EXT\BANK.EXT
 
-	bank	4
+	bank	4,rom_bank_base
 ;---------- Kawaguchi -------------
 	incfile	ASM\sprites.asm
 	incfile	ASM\kscreen.asm

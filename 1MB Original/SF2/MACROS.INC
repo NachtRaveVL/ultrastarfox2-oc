@@ -4393,9 +4393,9 @@ bankend	macro
 
 
 	IFEQ	\1
-bank\1left	=	65536-*
+bank\1left	=	65536-(*-assembly_bank_base)
 	ELSEIF
-bank\1left	=	32768-(*-((\1*$10000)+$8000))
+bank\1left	=	32768-(*-((\1*$10000)+$8000+assembly_bank_base))
 	ENDC
 
 	IFND	totalromspaceleft
@@ -4432,7 +4432,8 @@ bank64	macro	[banknum]
 	endm
 ;------------------------------------------------------------------------
 ;;	list	T+ on macros
-bank	macro
+; The optional CPU base changes the bus address while preserving the ROM offset.
+bank	macro	[banknum, cpu base]
 
 	IFEQ	NARG
 		IFD	_SASM
@@ -4445,7 +4446,12 @@ bank	macro
 
 	printf	"%01-- BANK \1:%00%n"
 
-	org	((\1)*$10000)+$8000,$8000*(\1)
+	IFEQ	NARG-2
+assembly_bank_base	=	\2
+	ELSEIF
+assembly_bank_base	=	0
+	ENDC
+	org	((\1)*$10000)+$8000+assembly_bank_base,$8000*(\1)
 
 banknum	=	\1
 Assembling_bank	=	\1
@@ -6526,10 +6532,14 @@ fast	MACRO
 	IFEQ	LONGA
 	lda	#1
 	sta	$3039
+	lda	#gsu_fast_multiply*$20
+	sta	$3037
 	ELSEIF
 	a8
 	lda	#1
 	sta	$3039
+	lda	#gsu_fast_multiply*$20
+	sta	$3037
 	a16
 	ENDC
 	ENDC

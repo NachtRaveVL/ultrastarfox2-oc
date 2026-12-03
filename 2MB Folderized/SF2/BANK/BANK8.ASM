@@ -17,9 +17,9 @@
 	bankend 9
 
 
-	bank	13
+	bank	13,rom_bank_base
 
-	org	((13)*$10000)+(bank13_split+$8000),$8000*13+bank13_split	;$4000
+	org	((13)*$10000)+(bank13_split+$8000)+rom_bank_base,$8000*13+bank13_split	;$4000
 
 	incfile	ASM\slopes.asm
 	incfile	ASM\chart.asm

@@ -32,7 +32,7 @@
 	bankend	2
 
 ;------------------------------------------------------------------
-	bank	3
+	bank	3,rom_bank_base
 planetdmapos1	dw	228
 planetdmapos2	dw	100
 	incfile	ASM\trans.asm

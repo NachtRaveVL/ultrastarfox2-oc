@@ -7,7 +7,7 @@
 	include	shmacs.inc
 	include	gamelist.inc
 
-	bank	4
+	bank	4,rom_bank_base
 ;---------- Kawaguchi -------------
 	incfile	sprites.asm
 	incfile	kscreen.asm

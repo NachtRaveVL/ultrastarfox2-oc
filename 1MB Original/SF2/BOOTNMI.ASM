@@ -284,7 +284,8 @@ startsfx_l
 	sta	$420a
 	sta	$420b
 	sta	$420c
-	sta	$420d
+	lda	#fastrom
+	sta	memsel
 
 ;* Read Register *
 	lda	stat78r	;$213f

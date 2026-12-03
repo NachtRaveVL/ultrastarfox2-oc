@@ -3,7 +3,7 @@
 	include	marioi.inc
 	include	shmacs.inc
 ;------------------------------------------------------------------
-	bank	6
+	bank	6,rom_bank_base
 	incfile	tstrats.asm
 	incfile	players.inc
 	incfile	player.asm
