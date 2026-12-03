@@ -1385,8 +1385,8 @@ mallrotzsort
 	mabs	rtemp2,rtemp2
 	with	rtemp
 	add	rtemp2
-	add	rtemp2
 
+; Keep the low byte of sh_sortz in r0 until GETBH completes the word.
 	getbh
 	to	rtemp
 	add	rtemp		; add it to the z of the shape
