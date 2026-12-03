@@ -6,3 +6,4 @@
 ;;;	global	missionmaptbl,missionmaptblEND
 ;;;	global	battlemaptbl,battlemaptblEND
 ;;;	global	testmaptbl,testmaptblEND
+	global	camera_rotation_step_l

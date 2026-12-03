@@ -3443,20 +3443,23 @@ set_inbet_l
 	s_clr_alsflag		x,sflag2
 	s_set_alsflag		x,sflag5
 
-	lda		al_mx+1,x
+	jsr	.rotation_offsets
+	a16
+	lda		al_mx,x
 	sec
-	sbc		al_rotx+1,x
-	sta		al_childrotx,x
+	sbc		al_rotx,x
+	sta.w	kx_ViewRotOffsets+0&WM,y
 
-	lda		al_my+1,x
+	lda		al_my,x
 	sec
-	sbc		al_roty+1,x
-	sta		al_childroty,x
+	sbc		al_roty,x
+	sta.w	kx_ViewRotOffsets+2&WM,y
 
-	lda		al_mz+1,x
+	lda		al_mz,x
 	sec
-	sbc		al_rotz+1,x
-	sta		al_childrotz,x
+	sbc		al_rotz,x
+	sta.w	kx_ViewRotOffsets+4&WM,y
+	a8
 
 
 	lda		al_roty+1,x
@@ -3466,7 +3469,7 @@ set_inbet_l
 ;---
 .noinit
 	jsr	.decinbetpos
-	jsr	.decinbetrot
+	jsl	camera_rotation_step_l
 	jsr	.addinbetrot
 	jsr	.addinbetpos
 	jsr	.copyoldposrot
@@ -3545,20 +3548,23 @@ set_inbet_l
 
 	s_jmpnot_alsflag	x,sflag5,.noaddinbetrot
 
-	lda	al_rotx+1,x
+	jsr	.rotation_offsets
+	a16
+	lda	al_rotx,x
 	clc
-	adc	al_childrotx,x
-	sta	al_rotx+1,x
+	adc.w	kx_ViewRotOffsets+0&WM,y
+	sta	al_rotx,x
 
-	lda	al_roty+1,x
+	lda	al_roty,x
 	clc
-	adc	al_childroty,x
-	sta	al_roty+1,x
+	adc.w	kx_ViewRotOffsets+2&WM,y
+	sta	al_roty,x
 
-	lda	al_rotz+1,x
+	lda	al_rotz,x
 	clc
-	adc	al_childrotz,x
-	sta	al_rotz+1,x
+	adc.w	kx_ViewRotOffsets+4&WM,y
+	sta	al_rotz,x
+	a8
 
 .noaddinbetrot
 
@@ -3582,7 +3588,11 @@ set_inbet_l
 	lda	al_rotz,x
 	sta	al_mz,x
 
-	a8
+	; Background banking follows the final camera angle after interpolation.
+	cpx	#viewblk1
+	bne	.copyroll_done
+	sta	p1_camrotzbuf
+.copyroll_done	a8
 
 	rts
 
@@ -3611,17 +3621,12 @@ set_inbet_l
 	s_achase_alvar	W,x,al_childz,#0,1
 	bra		.dip1
 
-.decinbetrot
-	s_fchase_alvar	B,x,al_childrotx,#0,1
-	s_fchase_alvar	B,x,al_childroty,#0,1
-	s_fchase_alvar	B,x,al_childrotz,#0,1
-
-	lda	al_childrotx,x
-	ora	al_childroty,x
-	ora	al_childrotz,x
-	bne	.dir0
-	s_clr_alsflag	x,sflag5
-.dir0	rts
+.rotation_offsets
+	ldy	#0
+	cpx	#viewblk2
+	bne	.rotation_ready
+	ldy	#6
+.rotation_ready	rts
 
 ;컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴
 ;-------------------------------------------------------------------;

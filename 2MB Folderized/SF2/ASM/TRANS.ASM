@@ -306,6 +306,11 @@ scene_sprites_timed
 transfer_l
 	a8i16
 
+	; Measure elapsed time after the previous display transfer has completed.
+.notfinished
+	lda	trans_flag
+	bne	.notfinished
+
 	lda	framec
 	sta	framer
 	stz	framec
@@ -352,10 +357,6 @@ transfer_l
 	lda	framer
 .visualclock	jsr	advance_visual_clock
 	jsr	advance_mission_clock
-.notfinished
-	lda	trans_flag
-	bne	.notfinished
-
 	test_screenmode	twoscreen
 	lbne		.normaltrans
 

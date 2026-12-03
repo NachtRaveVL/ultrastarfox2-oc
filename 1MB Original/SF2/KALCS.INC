@@ -1186,6 +1186,7 @@ demof_all	equ	-1
 	xalc	kx_SceneTempo,2	; offset into the scene timing table
 	xalc	kx_SceneStart,2	; gameframe when this scene started
 	xalc	kx_ScenePauseFrames,1	; video frames spent loading scene audio
+	xalc	kx_ViewRotOffsets,12	; fractional transition angles for both camera blocks
 	xalc	kx_FadeStep,2	;last visual fade step
 	xalc	kx_GameTmSub,2		;1 second timer
 	xalc	kx_GameTmAdd,2		;1 second timer

@@ -5390,3 +5390,59 @@ OC_scalevecs_l
 .vel_positive	sec
 	sbc	x2
 	rts
+
+; Retain fractional camera angles while changing views.
+camera_rotation_step_l
+	a8i16
+	s_jmpnot_alsflag	x,sflag5,.dir0
+	; Keep full angle precision and the original correction per nominal tick.
+	a16
+	lda.l	kx_SceneTempo
+	bne	.authoredrot
+	lda	framer
+	and	#$00ff
+	xba
+	clc
+	adc	#gmframe/2
+	phx
+	ldx	#gmframe
+	jsl	kdivu16u8_sub_l
+	txa
+	plx
+	bra	.rotationrate
+.authoredrot	lda	#$0100
+.rotationrate	sta	tpx
+	a8
+	ldy	#0
+	cpx	#viewblk2
+	bne	.rotation_ready
+	ldy	#6
+.rotation_ready
+	a16
+	lda.w	kx_ViewRotOffsets+0&WM,y
+	jsr	.chase_rotation
+	sta.w	kx_ViewRotOffsets+0&WM,y
+	a16
+	lda.w	kx_ViewRotOffsets+2&WM,y
+	jsr	.chase_rotation
+	sta.w	kx_ViewRotOffsets+2&WM,y
+	a16
+	lda.w	kx_ViewRotOffsets+4&WM,y
+	jsr	.chase_rotation
+	sta.w	kx_ViewRotOffsets+4&WM,y
+
+	a16
+	lda.w	kx_ViewRotOffsets+0&WM,y
+	ora.w	kx_ViewRotOffsets+2&WM,y
+	ora.w	kx_ViewRotOffsets+4&WM,y
+	a8
+	bne	.dir0
+	s_clr_alsflag	x,sflag5
+.dir0	rtl
+
+
+.chase_rotation
+	a16
+	cmp	#0
+	Fchase_A	#0,tpx
+	rts
